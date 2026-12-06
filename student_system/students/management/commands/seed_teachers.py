@@ -21,7 +21,7 @@ class Command(BaseCommand):
             validate_email(f'directory@{domain}')
         except ValidationError as error:
             raise CommandError('Enter a valid email domain.') from error
-        jcr_samples = [
+        jmm_samples = [
             ('Maria Santos', 34, 'Information Technology', 'Web Development', 'Quezon City, Metro Manila'),
             ('Juan Reyes', 41, 'Business Administration', 'Business Management', 'Makati City, Metro Manila'),
             ('Ana Cruz', 29, 'Hospitality Management', 'Food and Beverage Service', 'Pasig City, Metro Manila'),
@@ -35,20 +35,20 @@ class Command(BaseCommand):
             ('Camille Dela Cruz', 28, 'Hospitality Management', 'Tourism Management', 'Muntinlupa City, Metro Manila'),
             ('Gabriel Lim', 35, 'Information Technology', 'Programming', 'Caloocan City, Metro Manila'),
         ]
-        jcr_created = 0
-        for jcr_name, jcr_age, jcr_department, jcr_subject, jcr_address in jcr_samples:
-            if Teachers.objects.filter(jcr_name__iexact=jcr_name).exists():
+        jmm_created = 0
+        for jmm_name, jmm_age, jmm_department, jmm_subject, jmm_address in jmm_samples:
+            if Teachers.objects.filter(jmm_name__iexact=jmm_name).exists():
                 continue
-            email = f'{slugify(jcr_name).replace("-", "")}@{domain}'
-            first, _, last = jcr_name.rpartition(' ')
-            jcr_form = TeacherForm(data={
-                'jcr_first_name': first, 'jcr_middle_name': '', 'jcr_last_name': last, 'jcr_age': jcr_age,
-                'jcr_email': email,
-                'jcr_department': jcr_department, 'jcr_subject': jcr_subject, 'jcr_address': jcr_address,
+            email = f'{slugify(jmm_name).replace("-", "")}@{domain}'
+            first, _, last = jmm_name.rpartition(' ')
+            jmm_form = TeacherForm(data={
+                'jmm_first_name': first, 'jmm_middle_name': '', 'jmm_last_name': last, 'jmm_age': jmm_age,
+                'jmm_email': email,
+                'jmm_department': jmm_department, 'jmm_subject': jmm_subject, 'jmm_address': jmm_address,
             })
-            if jcr_form.is_valid():
-                jcr_form.save()
-                jcr_created += 1
+            if jmm_form.is_valid():
+                jmm_form.save()
+                jmm_created += 1
             else:
-                self.stderr.write(f'Skipped {jcr_name}: {jcr_form.errors.as_text()}')
-        self.stdout.write(self.style.SUCCESS(f'Added {jcr_created} teacher records.'))
+                self.stderr.write(f'Skipped {jmm_name}: {jmm_form.errors.as_text()}')
+        self.stdout.write(self.style.SUCCESS(f'Added {jmm_created} teacher records.'))

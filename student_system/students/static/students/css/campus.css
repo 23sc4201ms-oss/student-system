@@ -1,4 +1,4 @@
-/* JCR Campus: a shared, responsive visual system for records and forms. */
+/* JMM Campus: a shared, responsive visual system for records and forms. */
 :root {
   --navy: #142d3d;
   --navy-deep: #102633;
@@ -267,7 +267,7 @@ label, .form-label { display: block; margin-bottom: 7px; font-size: .875rem; fon
 .automatic-id > span { font-size: .8rem; color: #537064; }
 .automatic-id strong { font-size: .94rem; color: #28523f; }
 .automatic-id small { font-size: .8rem; color: #637d71; }
-#div_id_jcr_address { grid-column: 1 / -1; }
+#div_id_jmm_address { grid-column: 1 / -1; }
 .form-control[rows] { resize: vertical; }
 .password-panel { max-width: 620px; }
 .password-success-title { margin-top: 18px; }

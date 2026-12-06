@@ -10,77 +10,77 @@ from django.urls import reverse
 
 from .forms import StudentForm, TeacherForm
 from .models import StudentIDSequence, Students, Subject, TeacherIDSequence, Teachers
-from .tests import jcr_student_data, jcr_teacher_data
+from .tests import jmm_student_data, jmm_teacher_data
 
 
-def jcr_auto_student_data(index=1, **changes):
-    data = jcr_student_data(index, **changes)
-    data.pop('jcr_student_id', None)
+def jmm_auto_student_data(index=1, **changes):
+    data = jmm_student_data(index, **changes)
+    data.pop('jmm_student_id', None)
     return data
 
 
-class JCRAutomaticStudentTests(TestCase):
+class JMMAutomaticStudentTests(TestCase):
     def test_ids_increment_and_are_not_reused_after_delete(self):
         with patch('students.models.timezone.localdate', return_value=date(2026, 12, 2)):
-            first = Students.objects.create(**jcr_auto_student_data(1))
-            second = Students.objects.create(**jcr_auto_student_data(2))
-            self.assertEqual(first.jcr_student_id, '26-SC-0001')
-            self.assertEqual(second.jcr_student_id, '26-SC-0002')
+            first = Students.objects.create(**jmm_auto_student_data(1))
+            second = Students.objects.create(**jmm_auto_student_data(2))
+            self.assertEqual(first.jmm_student_id, '26-SC-0001')
+            self.assertEqual(second.jmm_student_id, '26-SC-0002')
             second.delete()
-            third = Students.objects.create(**jcr_auto_student_data(3))
-            self.assertEqual(third.jcr_student_id, '26-SC-0003')
+            third = Students.objects.create(**jmm_auto_student_data(3))
+            self.assertEqual(third.jmm_student_id, '26-SC-0003')
 
     def test_id_does_not_change_when_editing_and_posted_id_is_ignored(self):
-        form = StudentForm(data=jcr_auto_student_data())
+        form = StudentForm(data=jmm_auto_student_data())
         self.assertTrue(form.is_valid(), form.errors)
         record = form.save()
-        old_id = record.jcr_student_id
-        form = StudentForm(data=jcr_student_data(jcr_student_id='FAKE-9999', jcr_first_name='Edited'), instance=record)
-        self.assertNotIn('jcr_student_id', form.fields)
+        old_id = record.jmm_student_id
+        form = StudentForm(data=jmm_student_data(jmm_student_id='FAKE-9999', jmm_first_name='Edited'), instance=record)
+        self.assertNotIn('jmm_student_id', form.fields)
         self.assertTrue(form.is_valid(), form.errors)
         form.save()
         record.refresh_from_db()
-        self.assertEqual(record.jcr_student_id, old_id)
-        self.assertEqual(record.jcr_name, 'Edited Student 1')
+        self.assertEqual(record.jmm_student_id, old_id)
+        self.assertEqual(record.jmm_name, 'Edited Student 1')
 
     def test_middle_name_optional_and_full_name_combined(self):
-        self.assertFalse(StudentForm().fields['jcr_middle_name'].required)
-        self.assertFalse(TeacherForm().fields['jcr_middle_name'].required)
-        self.assertEqual(StudentForm().fields['jcr_middle_name'].widget.attrs.get('placeholder'), 'Middle name')
-        self.assertEqual(TeacherForm().fields['jcr_middle_name'].widget.attrs.get('placeholder'), 'Middle name')
+        self.assertFalse(StudentForm().fields['jmm_middle_name'].required)
+        self.assertFalse(TeacherForm().fields['jmm_middle_name'].required)
+        self.assertEqual(StudentForm().fields['jmm_middle_name'].widget.attrs.get('placeholder'), 'Middle name')
+        self.assertEqual(TeacherForm().fields['jmm_middle_name'].widget.attrs.get('placeholder'), 'Middle name')
         for middle, expected in (('', 'Maria Santos'), ('  Ana  ', 'Maria Ana Santos')):
-            form = StudentForm(data=jcr_auto_student_data(jcr_first_name='  Maria ', jcr_middle_name=middle, jcr_last_name=' Santos '))
+            form = StudentForm(data=jmm_auto_student_data(jmm_first_name='  Maria ', jmm_middle_name=middle, jmm_last_name=' Santos '))
             self.assertTrue(form.is_valid(), form.errors)
             record = form.save(commit=False)
             record.save()
-            self.assertEqual(record.jcr_name, expected)
+            self.assertEqual(record.jmm_name, expected)
             record.delete()
 
     def test_required_name_address_email_and_course(self):
-        for field in ('jcr_first_name', 'jcr_last_name', 'jcr_address', 'jcr_email', 'jcr_course'):
+        for field in ('jmm_first_name', 'jmm_last_name', 'jmm_address', 'jmm_email', 'jmm_course'):
             with self.subTest(field=field):
-                form = StudentForm(data=jcr_auto_student_data(**{field: '   '}))
+                form = StudentForm(data=jmm_auto_student_data(**{field: '   '}))
                 self.assertFalse(form.is_valid())
                 self.assertIn(field, form.errors)
         self.assertEqual(StudentIDSequence.objects.count(), 0)
 
     def test_year_prefix_changes_each_year(self):
         with patch('students.models.timezone.localdate', return_value=date(2026, 12, 31)):
-            first = Students.objects.create(**jcr_auto_student_data(1))
+            first = Students.objects.create(**jmm_auto_student_data(1))
         with patch('students.models.timezone.localdate', return_value=date(2027, 1, 1)):
-            second = Students.objects.create(**jcr_auto_student_data(2))
-        self.assertEqual(first.jcr_student_id, '26-SC-0001')
-        self.assertEqual(second.jcr_student_id, '27-SC-0001')
+            second = Students.objects.create(**jmm_auto_student_data(2))
+        self.assertEqual(first.jmm_student_id, '26-SC-0001')
+        self.assertEqual(second.jmm_student_id, '27-SC-0001')
 
 
-class JCRStudentIDConcurrencyTests(TransactionTestCase):
+class JMMStudentIDConcurrencyTests(TransactionTestCase):
     def test_simultaneous_registrations_get_different_sequential_ids(self):
         barrier = Barrier(2)
 
         def register(index):
             try:
                 barrier.wait(timeout=10)
-                return Students.objects.create(**jcr_auto_student_data(index)).jcr_student_id
+                return Students.objects.create(**jmm_auto_student_data(index)).jmm_student_id
             finally:
                 connections.close_all()
 
@@ -90,59 +90,59 @@ class JCRStudentIDConcurrencyTests(TransactionTestCase):
         self.assertEqual(sorted(value.rsplit('-', 1)[1] for value in ids), ['0001', '0002'])
 
 
-class JCRAutomaticTeacherTests(TestCase):
+class JMMAutomaticTeacherTests(TestCase):
     def setUp(self):
-        Subject.objects.get_or_create(jcr_name='Web Development')
+        Subject.objects.get_or_create(jmm_name='Web Development')
 
     def test_ids_increment_and_deleted_numbers_are_not_reused(self):
         records = []
         for index in (1, 2):
-            data = jcr_teacher_data(index)
-            data.pop('jcr_teacher_id')
+            data = jmm_teacher_data(index)
+            data.pop('jmm_teacher_id')
             records.append(Teachers.objects.create(**data))
-        self.assertEqual([record.jcr_teacher_id for record in records], ['T-SC-0001', 'T-SC-0002'])
+        self.assertEqual([record.jmm_teacher_id for record in records], ['T-SC-0001', 'T-SC-0002'])
         records[1].delete()
-        form = TeacherForm(data=jcr_teacher_data(3, jcr_teacher_id='FAKE-ID'))
+        form = TeacherForm(data=jmm_teacher_data(3, jmm_teacher_id='FAKE-ID'))
         self.assertTrue(form.is_valid(), form.errors)
-        self.assertNotIn('jcr_teacher_id', form.fields)
-        self.assertEqual(form.save().jcr_teacher_id, 'T-SC-0003')
+        self.assertNotIn('jmm_teacher_id', form.fields)
+        self.assertEqual(form.save().jmm_teacher_id, 'T-SC-0003')
 
     def test_edit_preserves_id_and_invalid_forms_do_not_reserve_numbers(self):
-        invalid = TeacherForm(data=jcr_teacher_data(jcr_email=''))
+        invalid = TeacherForm(data=jmm_teacher_data(jmm_email=''))
         self.assertFalse(invalid.is_valid())
-        self.assertEqual(TeacherIDSequence.objects.get(pk='T-SC').jcr_last_number, 0)
-        form = TeacherForm(data=jcr_teacher_data())
+        self.assertEqual(TeacherIDSequence.objects.get(pk='T-SC').jmm_last_number, 0)
+        form = TeacherForm(data=jmm_teacher_data())
         self.assertTrue(form.is_valid(), form.errors)
         record = form.save()
-        form = TeacherForm(data=jcr_teacher_data(jcr_teacher_id='T-SC-9999', jcr_first_name='Edited', jcr_last_name='Teacher'), instance=record)
+        form = TeacherForm(data=jmm_teacher_data(jmm_teacher_id='T-SC-9999', jmm_first_name='Edited', jmm_last_name='Teacher'), instance=record)
         self.assertTrue(form.is_valid(), form.errors)
-        self.assertEqual(form.save().jcr_teacher_id, 'T-SC-0001')
+        self.assertEqual(form.save().jmm_teacher_id, 'T-SC-0001')
 
     def test_failed_insert_rolls_back_counter_and_clears_reserved_id(self):
-        existing = Teachers.objects.create(**jcr_teacher_data())
-        data = jcr_teacher_data(2, jcr_email=existing.jcr_email)
-        data.pop('jcr_teacher_id')
+        existing = Teachers.objects.create(**jmm_teacher_data())
+        data = jmm_teacher_data(2, jmm_email=existing.jmm_email)
+        data.pop('jmm_teacher_id')
         record = Teachers(**data)
         from django.db import IntegrityError, transaction
         with self.assertRaises(IntegrityError), transaction.atomic():
             record.save()
-        self.assertEqual(record.jcr_teacher_id, '')
-        self.assertEqual(TeacherIDSequence.objects.get(pk='T-SC').jcr_last_number, 0)
-        record.jcr_email = 'unique@email.com'
+        self.assertEqual(record.jmm_teacher_id, '')
+        self.assertEqual(TeacherIDSequence.objects.get(pk='T-SC').jmm_last_number, 0)
+        record.jmm_email = 'unique@email.com'
         record.save()
-        self.assertEqual(record.jcr_teacher_id, 'T-SC-0002')
+        self.assertEqual(record.jmm_teacher_id, 'T-SC-0002')
 
 
-class JCRTeacherIDConcurrencyTests(TransactionTestCase):
+class JMMTeacherIDConcurrencyTests(TransactionTestCase):
     def test_simultaneous_registrations_get_different_sequential_ids(self):
         barrier = Barrier(2)
 
         def register(index):
             try:
-                data = jcr_teacher_data(index)
-                data.pop('jcr_teacher_id')
+                data = jmm_teacher_data(index)
+                data.pop('jmm_teacher_id')
                 barrier.wait(timeout=10)
-                return Teachers.objects.create(**data).jcr_teacher_id
+                return Teachers.objects.create(**data).jmm_teacher_id
             finally:
                 connections.close_all()
 
@@ -168,18 +168,18 @@ class JMMPublicWorkspaceTests(TestCase):
                     self.assertEqual(response.status_code, 404)
 
     def test_visitors_can_create_edit_view_and_delete_both_kinds_of_record(self):
-        for kind, model, data in (('student', Students, jcr_auto_student_data), ('teacher', Teachers, jcr_teacher_data)):
+        for kind, model, data in (('student', Students, jmm_auto_student_data), ('teacher', Teachers, jmm_teacher_data)):
             with self.subTest(kind=kind):
                 response = self.client.post(reverse(kind + '_create'), data())
                 self.assertRedirects(response, reverse(kind + '_list'))
                 record = model.objects.get()
                 detail = self.client.get(reverse(kind + '_detail', args=[record.pk]))
-                self.assertContains(detail, record.jcr_name)
+                self.assertContains(detail, record.jmm_name)
                 self.assertContains(detail, reverse(kind + '_update', args=[record.pk]))
-                response = self.client.post(reverse(kind + '_update', args=[record.pk]), data(jcr_first_name='Updated'))
+                response = self.client.post(reverse(kind + '_update', args=[record.pk]), data(jmm_first_name='Updated'))
                 self.assertRedirects(response, reverse(kind + '_list'))
                 record.refresh_from_db()
-                self.assertEqual(record.jcr_first_name, 'Updated')
+                self.assertEqual(record.jmm_first_name, 'Updated')
                 # Visiting a delete confirmation must never delete a record.
                 response = self.client.get(reverse(kind + '_delete', args=[record.pk]))
                 self.assertEqual(response.status_code, 200)
@@ -190,7 +190,7 @@ class JMMPublicWorkspaceTests(TestCase):
 
     def test_public_mutations_still_require_csrf(self):
         client = Client(enforce_csrf_checks=True)
-        for kind, model, data in (('student', Students, jcr_auto_student_data), ('teacher', Teachers, jcr_teacher_data)):
+        for kind, model, data in (('student', Students, jmm_auto_student_data), ('teacher', Teachers, jmm_teacher_data)):
             record = model.objects.create(**data())
             for name, args in ((kind + '_create', []), (kind + '_update', [record.pk]), (kind + '_delete', [record.pk])):
                 with self.subTest(route=name):
@@ -204,13 +204,13 @@ class JMMPublicWorkspaceTests(TestCase):
         response = client.get(reverse('student_create'))
         self.assertEqual(response.status_code, 200)
         token = client.cookies['csrftoken'].value
-        response = client.post(reverse('student_create'), {**jcr_auto_student_data(), 'csrfmiddlewaretoken': token})
+        response = client.post(reverse('student_create'), {**jmm_auto_student_data(), 'csrfmiddlewaretoken': token})
         self.assertRedirects(response, reverse('student_list'))
 
     def test_new_student_is_in_recent_records_and_chart_counts(self):
-        self.client.post(reverse('student_create'), jcr_auto_student_data())
+        self.client.post(reverse('student_create'), jmm_auto_student_data())
         response = self.client.get(reverse('home'))
         self.assertEqual(response.context['student_count'], 1)
-        self.assertEqual(response.context['courses'], [{'jcr_course': 'BSIT', 'total': 1, 'percent': 100}])
+        self.assertEqual(response.context['courses'], [{'jmm_course': 'BSIT', 'total': 1, 'percent': 100}])
         self.assertEqual(response.context['year_counts'][0]['total'], 1)
         self.assertContains(response, 'Sample Student 1')

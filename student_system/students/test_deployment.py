@@ -13,7 +13,7 @@ from django.test import SimpleTestCase, TestCase
 from django.urls import reverse
 
 
-class JCRProductionConfigurationTests(SimpleTestCase):
+class JMMProductionConfigurationTests(SimpleTestCase):
     def test_serverless_entrypoints_load_from_the_repository_root(self):
         root = Path(__file__).resolve().parents[2]
         env = dict(
@@ -80,7 +80,7 @@ class JCRProductionConfigurationTests(SimpleTestCase):
         self.assertEqual(response.content, b'ok')
 
 
-class JCRBootstrapAdministratorTests(TestCase):
+class JMMBootstrapAdministratorTests(TestCase):
     password = 'Hosted!Campus!Pass!83472'
 
     def bootstrap(self, password=None):

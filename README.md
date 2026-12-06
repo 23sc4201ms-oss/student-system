@@ -6,6 +6,8 @@ A Django workspace for student and teacher records, with an overview dashboard, 
 
 Production browser checks passed for student and teacher creation, editing, details, deletion, search, navigation, and mobile layouts. Temporary test records were removed. The source is published in this repository. Automatic deployments from GitHub still require adding the GitHub Login Connection in the Vercel account; the current production deployment was published through the Vercel CLI.
 
+Custom model attributes and PostgreSQL columns use the `jmm_` prefix, including `jmm_student_id`, `jmm_name`, `jmm_email`, and `jmm_teacher_id`. Migration `0011_jmm_field_names` renames existing columns, constraints, and indexes while preserving records, account relationships, and ID counters. Earlier migrations retain their historical names so existing databases can upgrade correctly.
+
 ## Run locally
 
 Use Python 3.13 or 3.14 and PostgreSQL. Create a PostgreSQL database named `jmm_db`, copy `.env.example` to `.env`, set your PostgreSQL credentials, and generate a unique `DJANGO_SECRET_KEY`.

@@ -5,40 +5,40 @@ from .models import Course, Students, Subject, Teachers
 
 
 @admin.register(Course)
-class JCRCourseAdmin(admin.ModelAdmin):
+class JMMCourseAdmin(admin.ModelAdmin):
     form = CourseForm
-    list_display = ('jcr_code', 'jcr_name')
-    search_fields = ('jcr_code', 'jcr_name')
+    list_display = ('jmm_code', 'jmm_name')
+    search_fields = ('jmm_code', 'jmm_name')
 
     def save_model(self, request, obj, form, change):
-        old_code = Course.objects.get(pk=obj.pk).jcr_code if change else None
+        old_code = Course.objects.get(pk=obj.pk).jmm_code if change else None
         super().save_model(request, obj, form, change)
-        if old_code and old_code != obj.jcr_code:
-            Students.objects.filter(jcr_course__iexact=old_code).update(jcr_course=obj.jcr_code)
+        if old_code and old_code != obj.jmm_code:
+            Students.objects.filter(jmm_course__iexact=old_code).update(jmm_course=obj.jmm_code)
 
 
 @admin.register(Subject)
-class JCRSubjectAdmin(admin.ModelAdmin):
+class JMMSubjectAdmin(admin.ModelAdmin):
     form = SubjectForm
-    list_display = ('jcr_name',)
-    search_fields = ('jcr_name',)
+    list_display = ('jmm_name',)
+    search_fields = ('jmm_name',)
 
 
 @admin.register(Students)
-class JCRStudentsAdmin(admin.ModelAdmin):
+class JMMStudentsAdmin(admin.ModelAdmin):
     form = StudentForm
-    list_display = ('jcr_student_id', 'jcr_name', 'jcr_age', 'jcr_email', 'jcr_course', 'jcr_year_level')
-    search_fields = ('jcr_student_id', 'jcr_name', 'jcr_email')
-    readonly_fields = ('jcr_student_id',)
-    list_filter = ('jcr_course', 'jcr_year_level')
+    list_display = ('jmm_student_id', 'jmm_name', 'jmm_age', 'jmm_email', 'jmm_course', 'jmm_year_level')
+    search_fields = ('jmm_student_id', 'jmm_name', 'jmm_email')
+    readonly_fields = ('jmm_student_id',)
+    list_filter = ('jmm_course', 'jmm_year_level')
     list_per_page = 10
 
 
 @admin.register(Teachers)
-class JCRTeachersAdmin(admin.ModelAdmin):
+class JMMTeachersAdmin(admin.ModelAdmin):
     form = TeacherForm
-    list_display = ('jcr_teacher_id', 'jcr_name', 'jcr_age', 'jcr_email', 'jcr_department', 'jcr_subject', 'jcr_address')
-    search_fields = ('jcr_teacher_id', 'jcr_name', 'jcr_email', 'jcr_subject', 'jcr_address')
-    readonly_fields = ('jcr_teacher_id',)
-    list_filter = ('jcr_department', 'jcr_subject')
+    list_display = ('jmm_teacher_id', 'jmm_name', 'jmm_age', 'jmm_email', 'jmm_department', 'jmm_subject', 'jmm_address')
+    search_fields = ('jmm_teacher_id', 'jmm_name', 'jmm_email', 'jmm_subject', 'jmm_address')
+    readonly_fields = ('jmm_teacher_id',)
+    list_filter = ('jmm_department', 'jmm_subject')
     list_per_page = 10

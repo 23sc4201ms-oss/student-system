@@ -17,10 +17,10 @@ import dj_database_url
 from django.core.exceptions import ImproperlyConfigured
 from dotenv import load_dotenv
 
-# Custom variables use JCR; Django's required setting names stay unchanged.
-JCR_BASE_DIR = Path(__file__).resolve().parent.parent
-load_dotenv(JCR_BASE_DIR.parent / '.env')
-load_dotenv(JCR_BASE_DIR / '.env')
+# Custom variables use JMM; Django's required setting names stay unchanged.
+JMM_BASE_DIR = Path(__file__).resolve().parent.parent
+load_dotenv(JMM_BASE_DIR.parent / '.env')
+load_dotenv(JMM_BASE_DIR / '.env')
 
 
 # Quick-start development settings - unsuitable for production
@@ -40,11 +40,11 @@ ALLOWED_HOSTS = [host.strip() for host in os.environ.get(
 CSRF_TRUSTED_ORIGINS = [origin.strip() for origin in os.environ.get(
     'DJANGO_CSRF_TRUSTED_ORIGINS', '',
 ).split(',') if origin.strip()]
-for JCR_HOST_VARIABLE in ('VERCEL_URL', 'VERCEL_PROJECT_PRODUCTION_URL', 'VERCEL_BRANCH_URL'):
-    JCR_DEPLOYMENT_HOSTNAME = os.environ.get(JCR_HOST_VARIABLE, '').strip()
-    if JCR_DEPLOYMENT_HOSTNAME:
-        ALLOWED_HOSTS.append(JCR_DEPLOYMENT_HOSTNAME)
-        CSRF_TRUSTED_ORIGINS.append(f'https://{JCR_DEPLOYMENT_HOSTNAME}')
+for JMM_HOST_VARIABLE in ('VERCEL_URL', 'VERCEL_PROJECT_PRODUCTION_URL', 'VERCEL_BRANCH_URL'):
+    JMM_DEPLOYMENT_HOSTNAME = os.environ.get(JMM_HOST_VARIABLE, '').strip()
+    if JMM_DEPLOYMENT_HOSTNAME:
+        ALLOWED_HOSTS.append(JMM_DEPLOYMENT_HOSTNAME)
+        CSRF_TRUSTED_ORIGINS.append(f'https://{JMM_DEPLOYMENT_HOSTNAME}')
 
 if not DEBUG:
     SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
@@ -108,22 +108,22 @@ WSGI_APPLICATION = 'student_system.wsgi.application'
 
 # Database
 # https://docs.djangoproject.com/en/6.1/ref/settings/#databases
-JCR_DATABASE_URL = os.environ.get('DATABASE_URL', '')
-if JCR_DATABASE_URL:
-    JCR_DATABASE_CONFIG = dj_database_url.parse(
-        JCR_DATABASE_URL, conn_max_age=0 if os.environ.get('VERCEL') else 60,
+JMM_DATABASE_URL = os.environ.get('DATABASE_URL', '')
+if JMM_DATABASE_URL:
+    JMM_DATABASE_CONFIG = dj_database_url.parse(
+        JMM_DATABASE_URL, conn_max_age=0 if os.environ.get('VERCEL') else 60,
         conn_health_checks=True,
     )
     # Neon pooled connections use transaction pooling.
-    JCR_DATABASE_CONFIG['DISABLE_SERVER_SIDE_CURSORS'] = True
-    if JCR_DATABASE_CONFIG['ENGINE'] != 'django.db.backends.postgresql':
+    JMM_DATABASE_CONFIG['DISABLE_SERVER_SIDE_CURSORS'] = True
+    if JMM_DATABASE_CONFIG['ENGINE'] != 'django.db.backends.postgresql':
         raise ImproperlyConfigured('DATABASE_URL must use PostgreSQL.')
-    if JCR_DATABASE_CONFIG['NAME'] != 'jmm_db':
+    if JMM_DATABASE_CONFIG['NAME'] != 'jmm_db':
         raise ImproperlyConfigured('DATABASE_URL must point to the jmm_db PostgreSQL database.')
-    JCR_DATABASE_CONFIG.setdefault('OPTIONS', {})['connect_timeout'] = 10
+    JMM_DATABASE_CONFIG.setdefault('OPTIONS', {})['connect_timeout'] = 10
     if not DEBUG:
-        JCR_DATABASE_CONFIG.setdefault('OPTIONS', {}).setdefault('sslmode', 'require')
-    DATABASES = {'default': JCR_DATABASE_CONFIG}
+        JMM_DATABASE_CONFIG.setdefault('OPTIONS', {}).setdefault('sslmode', 'require')
+    DATABASES = {'default': JMM_DATABASE_CONFIG}
 elif DEBUG:
     DATABASES = {'default': {
         'ENGINE': 'django.db.backends.postgresql',
@@ -172,7 +172,7 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/6.1/howto/static-files/
 
 STATIC_URL = 'static/'
-STATIC_ROOT = JCR_BASE_DIR / 'staticfiles'
+STATIC_ROOT = JMM_BASE_DIR / 'staticfiles'
 STORAGES = {
     'default': {'BACKEND': 'django.core.files.storage.FileSystemStorage'},
     'staticfiles': {'BACKEND': (
