@@ -2,7 +2,7 @@
 
 A Django workspace for student and teacher records, with an overview dashboard, searchable directories, course and subject catalogs, automatic record IDs, and responsive layouts. The workspace has no login or logout: visitors can view, create, edit, and delete records. POST requests still require CSRF protection and deletion requires confirmation.
 
-**Live app:** [student-system-kohl.vercel.app](https://student-system-kohl.vercel.app) — deployed in the **JERSON (`jerson19`)** Vercel team and connected to Neon **JERSON / student-system / jmm_db**.
+**Live app:** [student-system-kohl.vercel.app](https://student-system-kohl.vercel.app) — deployed in the **JERSON (`jerson19`)** Vercel team and connected to Neon **JERSON / Student System / production / jmm_db**.
 
 Production browser checks passed for student and teacher creation, editing, details, deletion, search, navigation, and mobile layouts. Temporary test records were removed. The source is published in this repository. Automatic deployments from GitHub still require adding the GitHub Login Connection in the Vercel account; the current production deployment was published through the Vercel CLI.
 
@@ -21,7 +21,7 @@ Open `http://127.0.0.1:8000/`. Migrations populate the course catalog; they do n
 
 ## Neon and Vercel
 
-1. In the **JERSON** Neon organization, use the **`student-system`** project and its **`main`** branch. The PostgreSQL database is **`jmm_db`** in the Singapore region. This app rejects database URLs pointing to another database.
+1. In the **JERSON** Neon organization, use the existing **`Student System`** project (`young-dust-08391084`) and its **`production`** branch. The PostgreSQL database is **`jmm_db`** in the Ohio region. In the Neon Tables view, refresh and select **`jmm_db` → `public`** to see the Django tables. This app rejects database URLs pointing to another database.
 2. Deploy **`student-system`** in the **JERSON (`jerson19`)** Vercel team: [open project settings](https://vercel.com/jerson19/student-system/settings). The source repository is **`23sc4201ms-oss/student-system`**. Use the repository root as the Root Directory. `vercel.json` provides the build command and `pyproject.toml` provides the WSGI entrypoint.
 3. Set production environment variables in Vercel:
 
