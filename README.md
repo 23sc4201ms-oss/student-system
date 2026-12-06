@@ -2,6 +2,10 @@
 
 A Django workspace for student and teacher records, with an overview dashboard, searchable directories, course and subject catalogs, automatic record IDs, and responsive layouts. The workspace has no login or logout: visitors can view, create, edit, and delete records. POST requests still require CSRF protection and deletion requires confirmation.
 
+**Live app:** [student-system-kohl.vercel.app](https://student-system-kohl.vercel.app) — deployed in the **JERSON (`jerson19`)** Vercel team and connected to Neon **JERSON / student-system / jmm_db**.
+
+Production browser checks passed for student and teacher creation, editing, details, deletion, search, navigation, and mobile layouts. Temporary test records were removed. The source is published in this repository. Automatic deployments from GitHub still require adding the GitHub Login Connection in the Vercel account; the current production deployment was published through the Vercel CLI.
+
 ## Run locally
 
 Use Python 3.13 or 3.14 and PostgreSQL. Create a PostgreSQL database named `jmm_db`, copy `.env.example` to `.env`, set your PostgreSQL credentials, and generate a unique `DJANGO_SECRET_KEY`.
