@@ -1,0 +1,13 @@
+.git/
+.github/
+.venv/
+venv/
+node_modules/
+artifacts/
+.env
+.env.*
+**/__pycache__/
+**/*.pyc
+**/*.sqlite3
+**/*.log
+student_system/staticfiles/
