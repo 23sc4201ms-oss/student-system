@@ -14,7 +14,7 @@
     <section class="panel overview-panel" aria-labelledby="recent-students-heading">
         <div class="panel-heading"><div><h2 id="recent-students-heading">Recent students</h2><p class="panel-subtitle">The latest student records</p></div><a class="subtle-link" href="{% url 'student_list' %}">View all &rarr;</a></div>
         <div class="recent-list">
-            {% for record in recent_students %}<a class="recent-record" href="{% url 'student_detail' record.pk %}"><span class="person-avatar avatar-teal" aria-hidden="true">{{ record.jmm_full_name|first|upper }}</span><div><strong>{{ record.jmm_full_name }}</strong><span>{{ record.jmm_student_id }}</span></div><span class="year-tag">{{ record.get_jmm_year_level_display }}</span></a>
+            {% for record in recent_students %}<a class="recent-record" href="{% url 'student_detail' record.pk %}"><span class="person-avatar avatar-teal" aria-hidden="true">{{ record.jmm_full_name|first|upper }}</span><div><strong>{{ record.jmm_full_name }}</strong><span>{{ record.jmm_student_id }} &middot; {{ record.jmm_course|default:'Not assigned' }}</span></div><span class="year-tag">{{ record.get_jmm_year_level_display }}</span></a>
             {% empty %}<div class="empty-state"><span class="empty-icon">{% include 'students/icon.html' with name='students' %}</span><h3>No students yet</h3><p>Add your first student to start the directory.</p><a class="btn btn-secondary" href="{% url 'student_create' %}">Add student</a></div>{% endfor %}
         </div>
     </section>

@@ -67,9 +67,12 @@ def catalog_create(request):
 def student_list(request):
     jmm_records = Students.objects.all()
     jmm_query = request.GET.get('q', '').strip()
+    jmm_course = request.GET.get('course', '').strip().upper()
     jmm_year = request.GET.get('year_level', '').strip()
     if jmm_query:
         jmm_records = jmm_search_records(jmm_records, jmm_query, 'jmm_student_id')
+    if jmm_course:
+        jmm_records = jmm_records.filter(jmm_course__iexact=jmm_course)
     if jmm_year:
         if jmm_year in ('1', '2', '3', '4'):
             jmm_records = jmm_records.filter(jmm_year_level=int(jmm_year))
@@ -78,7 +81,11 @@ def student_list(request):
     jmm_page = Paginator(jmm_records, 10).get_page(request.GET.get('page'))
     return render(request, 'student_list.html', {
         'section': 'students', 'kind': 'student', 'page_obj': jmm_page,
-        'jmm_students': jmm_page.object_list, 'q': jmm_query,
+        'jmm_students': jmm_page.object_list, 'q': jmm_query, 'selected_course': jmm_course,
+        'course_options': sorted({code.upper() for code in (
+            list(Course.objects.values_list('jmm_code', flat=True))
+            + list(Students.objects.exclude(jmm_course='').order_by().values_list('jmm_course', flat=True).distinct())
+        ) if code}),
         'selected_year': jmm_year,
         'year_options': Students.YearLevel.choices, 'total_count': Students.objects.count(),
         'list_url': 'student_list', 'create_url': 'student_create',

@@ -14,7 +14,7 @@ from .tests import jmm_student_data, jmm_teacher_data
 
 
 BASELINE = ('students', '0001_jmm_initial')
-CURRENT = ('students', '0002_simplify_record_columns')
+CURRENT = ('students', '0003_restore_student_course')
 
 
 class JMMMigrationTests(TransactionTestCase):
@@ -31,7 +31,7 @@ class JMMMigrationTests(TransactionTestCase):
     def assert_record_columns(self):
         expected = {
             'students': ['id', 'jmm_student__id', 'jmm_first_name', 'jmm_middle_name',
-                         'jmm_last_name', 'jmm_age', 'jmm_email', 'jmm_year_level', 'jmm_address'],
+                         'jmm_last_name', 'jmm_age', 'jmm_email', 'jmm_course', 'jmm_year_level', 'jmm_address'],
             'teachers': ['id', 'teacher_id', 'jmm_first_name', 'jmm_middle_name',
                          'jmm_last_name', 'jmm_age', 'jmm_email', 'jmm_department', 'jmm_address'],
         }
@@ -59,6 +59,23 @@ class JMMMigrationTests(TransactionTestCase):
         self.assertFalse(hasattr(student, 'jmm_name'))
         self.assertFalse(hasattr(teacher, 'jmm_user'))
 
+    def test_restoring_course_keeps_rows_and_accepts_older_inserts(self):
+        apps = self.migrate(('students', '0002_simplify_record_columns'))
+        old_students = apps.get_model('students', 'Students')
+        data = jmm_student_data()
+        data.pop('jmm_course')
+        record = old_students.objects.create(**data)
+        before = old_students.objects.get(pk=record.pk)
+        original = {field.attname: getattr(before, field.attname) for field in old_students._meta.fields}
+        self.migrate(CURRENT)
+        current = Students.objects.get(pk=record.pk)
+        self.assertEqual({key: getattr(current, key) for key in original}, original)
+        self.assertEqual(current.jmm_course, '')
+        data = jmm_student_data(2)
+        data.pop('jmm_course')
+        inserted = old_students.objects.create(**data)
+        self.assertEqual(Students.objects.get(pk=inserted.pk).jmm_course, '')
+
     def test_existing_history_preserves_ids_names_contacts_counters_and_accounts(self):
         apps = self.migrate(BASELINE)
         user = get_user_model().objects.create_user('preserved-account')
@@ -85,7 +102,7 @@ class JMMMigrationTests(TransactionTestCase):
         recorder.record_unapplied(*BASELINE)
         executor = MigrationExecutor(connection)
         self.assertEqual([migration.name for migration, backwards in executor.migration_plan([CURRENT])],
-                         [CURRENT[1]])
+                         ['0002_simplify_record_columns', CURRENT[1]])
         with CaptureQueriesContext(connection) as queries:
             executor.migrate([CURRENT])
         self.assertFalse(any('CREATE TABLE' in query['sql'].upper() for query in queries))

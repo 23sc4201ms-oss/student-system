@@ -65,6 +65,7 @@ class Students(models.Model):
     # Legacy records may lack an age; the record form requires it on create/edit.
     jmm_age = models.PositiveSmallIntegerField('age', null=True, blank=True, validators=jmm_age_validators)
     jmm_email = models.EmailField('email', unique=True)
+    jmm_course = models.CharField('course', max_length=80, default='', db_default='')
     jmm_year_level = models.PositiveSmallIntegerField(
         'year level', choices=YearLevel.choices, default=1,
         validators=[MinValueValidator(1), MaxValueValidator(4)],

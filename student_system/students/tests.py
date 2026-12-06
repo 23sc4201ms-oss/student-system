@@ -18,7 +18,7 @@ def jmm_student_data(index=1, **changes):
         'jmm_first_name': 'Sample', 'jmm_middle_name': '', 'jmm_last_name': f'Student {index}',
         'jmm_address': '123 Sample Street, Manila',
         'jmm_age': 20, 'jmm_email': f'student{index}@example.com',
-        'jmm_year_level': 1,
+        'jmm_course': 'BSIT', 'jmm_year_level': 1,
     }
     data.update(changes)
     return data
@@ -219,7 +219,7 @@ class JMMDirectoryTests(TestCase):
     @classmethod
     def setUpTestData(cls):
         Students.objects.bulk_create([
-            Students(**jmm_student_data(i, jmm_year_level=2 if i <= 11 else 4))
+            Students(**jmm_student_data(i, jmm_course='BSIT' if i <= 12 else 'BSA', jmm_year_level=2 if i <= 11 else 4))
             for i in range(1, 14)
         ])
         Teachers.objects.bulk_create([
@@ -244,11 +244,11 @@ class JMMDirectoryTests(TestCase):
                 self.assertEqual(first.context['page_obj'].paginator.count, 13)
 
     def test_student_combined_filters_and_pagination_keep_query(self):
-        response = self.client.get(reverse('student_list'), {'q': 'Sample', 'year_level': 2})
+        response = self.client.get(reverse('student_list'), {'q': 'Sample', 'course': 'BSIT', 'year_level': 2})
         self.assertEqual(response.context['page_obj'].paginator.count, 11)
         self.assertEqual(len(response.context['page_obj']), 10)
-        self.assertContains(response, 'q=Sample&amp;year_level=2&amp;page=2')
-        response = self.client.get(reverse('student_list'), {'q': 'Sample', 'year_level': 2, 'page': 2})
+        self.assertContains(response, 'q=Sample&amp;course=BSIT&amp;year_level=2&amp;page=2')
+        response = self.client.get(reverse('student_list'), {'q': 'Sample', 'course': 'BSIT', 'year_level': 2, 'page': 2})
         self.assertEqual(len(response.context['page_obj']), 1)
 
     def test_teacher_combined_filters_and_pagination_keep_query(self):
@@ -259,6 +259,17 @@ class JMMDirectoryTests(TestCase):
         self.assertContains(response, '>Address</th>')
         response = self.client.get(reverse('teacher_list'), {'q': 'Sample', 'department': 'IT', 'page': 2})
         self.assertEqual(len(response.context['page_obj']), 1)
+
+    def test_course_filter_ignores_case_and_intersects_search_and_year(self):
+        response = self.client.get(reverse('student_list'), {'course': 'bsit'})
+        self.assertEqual(response.context['page_obj'].paginator.count, 12)
+        self.assertContains(response, '<option value="BSIT" selected>BSIT</option>')
+        self.assertContains(response, 'course=bsit&amp;page=2')
+        response = self.client.get(reverse('student_list'), {'course': 'BSA', 'q': 'Student 13', 'year_level': 4})
+        self.assertEqual(response.context['page_obj'].paginator.count, 1)
+        response = self.client.get(reverse('student_list'), {'course': 'BSIT', 'q': 'Student 13', 'year_level': 4})
+        self.assertEqual(response.context['page_obj'].paginator.count, 0)
+        self.assertContains(response, 'No student records found.')
 
     def test_search_by_id_name_and_email(self):
         for kind, query in (('student', 'STU-0013'), ('teacher', 'T-SC-0013'), ('student', 'student13@example.com'), ('teacher', 'teacher13@example.com'), ('student', 'Student 13'), ('teacher', 'Teacher 13')):
@@ -284,7 +295,7 @@ class JMMDirectoryTests(TestCase):
     def test_student_column_order_matches_requirement(self):
         response = self.client.get(reverse('student_list'))
         html = response.content.decode()
-        positions = [html.index(f'>{label}</th>') for label in ('Student ID', 'Full Name', 'Age', 'Email', 'Year Level', 'Address', 'Actions')]
+        positions = [html.index(f'>{label}</th>') for label in ('Student ID', 'Full Name', 'Age', 'Email', 'Course', 'Year Level', 'Address', 'Actions')]
         self.assertEqual(positions, sorted(positions))
 
     def test_navigation_header_and_footer_on_all_main_pages(self):
