@@ -10,6 +10,16 @@ from .forms import CourseForm, StudentForm, TeacherForm
 from .models import Course, Students, Teachers
 
 
+def jmm_search_records(records, query, id_field):
+    for term in query.split():
+        records = records.filter(
+            Q(**{f'{id_field}__icontains': term})
+            | Q(jmm_first_name__icontains=term) | Q(jmm_middle_name__icontains=term)
+            | Q(jmm_last_name__icontains=term) | Q(jmm_email__icontains=term)
+        )
+    return records
+
+
 @require_safe
 def home(request):
     return render(request, 'students/home.html', {
@@ -57,14 +67,9 @@ def catalog_create(request):
 def student_list(request):
     jmm_records = Students.objects.all()
     jmm_query = request.GET.get('q', '').strip()
-    jmm_course = request.GET.get('course', '').strip()
     jmm_year = request.GET.get('year_level', '').strip()
     if jmm_query:
-        jmm_records = jmm_records.filter(
-            Q(jmm_student_id__icontains=jmm_query) | Q(jmm_name__icontains=jmm_query) | Q(jmm_email__icontains=jmm_query)
-        )
-    if jmm_course:
-        jmm_records = jmm_records.filter(jmm_course__iexact=jmm_course)
+        jmm_records = jmm_search_records(jmm_records, jmm_query, 'jmm_student_id')
     if jmm_year:
         if jmm_year in ('1', '2', '3', '4'):
             jmm_records = jmm_records.filter(jmm_year_level=int(jmm_year))
@@ -73,9 +78,8 @@ def student_list(request):
     jmm_page = Paginator(jmm_records, 10).get_page(request.GET.get('page'))
     return render(request, 'student_list.html', {
         'section': 'students', 'kind': 'student', 'page_obj': jmm_page,
-        'jmm_students': jmm_page.object_list, 'q': jmm_query, 'selected_course': jmm_course,
+        'jmm_students': jmm_page.object_list, 'q': jmm_query,
         'selected_year': jmm_year,
-        'course_options': Students.objects.order_by('jmm_course').values_list('jmm_course', flat=True).distinct(),
         'year_options': Students.YearLevel.choices, 'total_count': Students.objects.count(),
         'list_url': 'student_list', 'create_url': 'student_create',
     })
@@ -87,9 +91,7 @@ def teacher_list(request):
     jmm_query = request.GET.get('q', '').strip()
     jmm_department = request.GET.get('department', '').strip()
     if jmm_query:
-        jmm_records = jmm_records.filter(
-            Q(jmm_teacher_id__icontains=jmm_query) | Q(jmm_name__icontains=jmm_query) | Q(jmm_email__icontains=jmm_query)
-        )
+        jmm_records = jmm_search_records(jmm_records, jmm_query, 'jmm_teacher_id')
     if jmm_department:
         jmm_records = jmm_records.filter(jmm_department__iexact=jmm_department)
     jmm_page = Paginator(jmm_records, 10).get_page(request.GET.get('page'))

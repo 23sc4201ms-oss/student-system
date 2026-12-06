@@ -37,14 +37,15 @@ class Command(BaseCommand):
         ]
         jmm_created = 0
         for jmm_name, jmm_age, jmm_department, jmm_subject, jmm_address in jmm_samples:
-            if Teachers.objects.filter(jmm_name__iexact=jmm_name).exists():
+            first, _, last = jmm_name.rpartition(' ')
+            if Teachers.objects.filter(jmm_first_name__iexact=first, jmm_last_name__iexact=last).exists():
                 continue
             email = f'{slugify(jmm_name).replace("-", "")}@{domain}'
             first, _, last = jmm_name.rpartition(' ')
             jmm_form = TeacherForm(data={
                 'jmm_first_name': first, 'jmm_middle_name': '', 'jmm_last_name': last, 'jmm_age': jmm_age,
                 'jmm_email': email,
-                'jmm_department': jmm_department, 'jmm_subject': jmm_subject, 'jmm_address': jmm_address,
+                'jmm_department': jmm_department, 'jmm_address': jmm_address,
             })
             if jmm_form.is_valid():
                 jmm_form.save()

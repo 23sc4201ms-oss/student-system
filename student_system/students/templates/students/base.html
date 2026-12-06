@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#24634c">
+    <meta name="theme-color" content="#d4edfc">
     <meta name="description" content="A simple workspace for JMM Campus student and teacher records.">
     <title>{% block title %}JMM Campus | Records{% endblock %}</title>
     <link rel="icon" href="{% static 'students/favicon.svg' %}" type="image/svg+xml">
@@ -22,7 +22,7 @@
         </div>
     </header>
     <main id="main-content" class="main-content" tabindex="-1">{% block content %}{% endblock %}</main>
-    <footer class="site-footer"><div class="footer-inner"><span>&copy; {% now 'Y' %} <strong>JMM Campus</strong></span><span>Student &amp; teacher records</span><a href="{% url 'about' %}">About the system</a></div></footer>
+    <footer class="site-footer"><div class="footer-inner">&copy; {% now 'Y' %} JMM Campus</div></footer>
     {% include 'students/messages.html' %}
     {% include 'students/interactions.html' %}
     <script src="{% static 'students/js/campus.js' %}" defer></script>

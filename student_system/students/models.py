@@ -1,4 +1,3 @@
-from django.conf import settings
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models, router, transaction
 from django.db.models.functions import Lower
@@ -59,24 +58,18 @@ class Students(models.Model):
         FOURTH = 4, '4th year'
 
     id = models.BigAutoField(primary_key=True)
-    jmm_student_id = models.CharField('student ID', max_length=20, unique=True, editable=False, blank=True)
+    jmm_student_id = models.CharField('student ID', db_column='jmm_student__id', max_length=20, unique=True, editable=False, blank=True)
     jmm_first_name = models.CharField('first name', max_length=100, default='')
     jmm_middle_name = models.CharField('middle name', max_length=100, blank=True, default='')
     jmm_last_name = models.CharField('last name', max_length=100, default='')
-    jmm_name = models.CharField('full name', max_length=302, editable=False, blank=True)
-    jmm_address = models.TextField('address', max_length=500, default='')
-    jmm_user = models.OneToOneField(
-        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True,
-        related_name='jmm_student', verbose_name='sign-in account',
-    )
     # Legacy records may lack an age; the record form requires it on create/edit.
     jmm_age = models.PositiveSmallIntegerField('age', null=True, blank=True, validators=jmm_age_validators)
-    jmm_course = models.CharField('course', max_length=80)
     jmm_email = models.EmailField('email', unique=True)
     jmm_year_level = models.PositiveSmallIntegerField(
         'year level', choices=YearLevel.choices, default=1,
         validators=[MinValueValidator(1), MaxValueValidator(4)],
     )
+    jmm_address = models.TextField('address', max_length=500, default='')
 
     class Meta:
         db_table = 'students'
@@ -91,16 +84,15 @@ class Students(models.Model):
         ]
 
     def __str__(self):
-        return self.jmm_name
+        return self.jmm_full_name
+
+    @property
+    def jmm_full_name(self):
+        return ' '.join(part.strip() for part in (
+            self.jmm_first_name, self.jmm_middle_name, self.jmm_last_name,
+        ) if part.strip())
 
     def save(self, *args, **kwargs):
-        if self.jmm_first_name or self.jmm_last_name:
-            self.jmm_name = ' '.join(
-                jmm_part.strip() for jmm_part in
-                (self.jmm_first_name, self.jmm_middle_name, self.jmm_last_name) if jmm_part.strip()
-            )
-            if kwargs.get('update_fields') is not None:
-                kwargs['update_fields'] = set(kwargs['update_fields']) | {'jmm_name'}
         if not self.jmm_student_id:
             jmm_database = kwargs.get('using') or router.db_for_write(type(self), instance=self)
             with transaction.atomic(using=jmm_database):
@@ -138,19 +130,13 @@ class TeacherIDSequence(models.Model):
 
 class Teachers(models.Model):
     id = models.BigAutoField(primary_key=True)
-    jmm_user = models.OneToOneField(
-        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True,
-        related_name='jmm_teacher', verbose_name='sign-in account',
-    )
-    jmm_teacher_id = models.CharField('teacher ID', max_length=20, unique=True, editable=False, blank=True)
+    jmm_teacher_id = models.CharField('teacher ID', db_column='teacher_id', max_length=20, unique=True, editable=False, blank=True)
     jmm_first_name = models.CharField('first name', max_length=100, default='')
     jmm_middle_name = models.CharField('middle name', max_length=100, blank=True, default='')
     jmm_last_name = models.CharField('last name', max_length=100, default='')
-    jmm_name = models.CharField('full name', max_length=302, editable=False, blank=True)
     jmm_age = models.PositiveSmallIntegerField('age', validators=jmm_age_validators)
     jmm_email = models.EmailField('email', unique=True)
     jmm_department = models.CharField('department', max_length=80)
-    jmm_subject = models.CharField('subject', max_length=100, default='')
     jmm_address = models.TextField('address', max_length=500, default='')
 
     class Meta:
@@ -165,16 +151,15 @@ class Teachers(models.Model):
         ]
 
     def __str__(self):
-        return self.jmm_name
+        return self.jmm_full_name
+
+    @property
+    def jmm_full_name(self):
+        return ' '.join(part.strip() for part in (
+            self.jmm_first_name, self.jmm_middle_name, self.jmm_last_name,
+        ) if part.strip())
 
     def save(self, *args, **kwargs):
-        if self.jmm_first_name or self.jmm_last_name:
-            self.jmm_name = ' '.join(
-                part.strip() for part in
-                (self.jmm_first_name, self.jmm_middle_name, self.jmm_last_name) if part.strip()
-            )
-            if kwargs.get('update_fields') is not None:
-                kwargs['update_fields'] = set(kwargs['update_fields']) | {'jmm_name'}
         if not self.jmm_teacher_id:
             database = kwargs.get('using') or router.db_for_write(type(self), instance=self)
             with transaction.atomic(using=database):

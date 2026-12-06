@@ -12,24 +12,22 @@ class JMMCatalogTests(TestCase):
     def setUpTestData(cls):
         User = get_user_model()
         cls.admin = User.objects.create_user('catalogadmin', is_staff=True, is_superuser=True)
-        cls.student_user = User.objects.create_user('catalogstudent')
-        cls.teacher_user = User.objects.create_user('catalogteacher')
-        cls.student = Students.objects.create(**jmm_student_data(jmm_user=cls.student_user))
-        cls.teacher = Teachers.objects.create(**jmm_teacher_data(jmm_user=cls.teacher_user))
+        cls.student = Students.objects.create(**jmm_student_data())
+        cls.teacher = Teachers.objects.create(**jmm_teacher_data())
 
     def setUp(self):
         self.client.force_login(self.admin)
 
-    def test_added_course_is_selectable_when_creating_a_student(self):
+    def test_course_catalog_is_independent_of_student_records(self):
         response = self.client.post(reverse('course_create'), {
             'jmm_code': ' bsed ', 'jmm_name': 'Bachelor of Secondary Education',
         })
         self.assertRedirects(response, reverse('course_list'))
         self.assertEqual(Course.objects.get(jmm_code='BSED').jmm_name, 'Bachelor of Secondary Education')
-        self.assertIn('BSED', dict(StudentForm().fields['jmm_course'].choices))
-        response = self.client.post(reverse('student_create'), jmm_student_data(2, jmm_course='BSED'))
+        self.assertNotIn('jmm_course', StudentForm().fields)
+        response = self.client.post(reverse('student_create'), jmm_student_data(2))
         self.assertRedirects(response, reverse('student_list'))
-        self.assertEqual(Students.objects.get(jmm_email='student2@example.com').jmm_course, 'BSED')
+        self.assertTrue(Students.objects.filter(jmm_email='student2@example.com').exists())
 
     def test_teacher_form_without_subject_creates_contact_and_department_details(self):
         self.assertNotIn('jmm_subject', TeacherForm().fields)
@@ -42,8 +40,8 @@ class JMMCatalogTests(TestCase):
         ))
         self.assertRedirects(response, reverse('teacher_list'))
         teacher = Teachers.objects.get(jmm_email='teacher2@example.com')
-        self.assertEqual(teacher.jmm_name, 'Maria Ana Santos')
-        self.assertEqual(teacher.jmm_subject, '')
+        self.assertEqual(teacher.jmm_full_name, 'Maria Ana Santos')
+        self.assertFalse(hasattr(teacher, 'jmm_subject'))
         self.assertEqual(teacher.jmm_address, '456 Campus Ave, Manila')
         self.assertEqual((teacher.jmm_first_name, teacher.jmm_middle_name, teacher.jmm_last_name), ('Maria', 'Ana', 'Santos'))
         response = self.client.get(reverse('teacher_list'))
@@ -66,12 +64,11 @@ class JMMCatalogTests(TestCase):
         ), instance=self.teacher)
         self.assertTrue(form.is_valid(), form.errors)
         saved = form.save()
-        self.assertEqual(saved.jmm_name, 'Juan Reyes')
+        self.assertEqual(saved.jmm_full_name, 'Juan Reyes')
         self.assertEqual(saved.jmm_teacher_id, 'T-SC-0001')
 
-    def test_new_records_reject_unregistered_courses_and_blank_teacher_fields(self):
+    def test_new_records_reject_blank_teacher_fields(self):
         for form in (
-            StudentForm(data=jmm_student_data(2, jmm_course='UNREGISTERED')),
             TeacherForm(data=jmm_teacher_data(2, jmm_address='   ')),
             TeacherForm(data=jmm_teacher_data(2, jmm_department='   ')),
         ):
@@ -93,11 +90,12 @@ class JMMCatalogTests(TestCase):
         for kind in ('course',):
             self.assertEqual(client.post(reverse(f'{kind}_create'), {}).status_code, 403)
 
-    def test_admin_catalog_renames_update_existing_record_selections(self):
+    def test_admin_can_rename_a_course_without_changing_student_records(self):
+        before = list(Students.objects.values())
         course = Course.objects.get(jmm_code='BSIT')
         response = self.client.post(reverse('admin:students_course_change', args=[course.pk]), {
             'jmm_code': 'BSIT-NEW', 'jmm_name': 'Information Technology', '_save': 'Save',
         })
         self.assertEqual(response.status_code, 302)
-        self.student.refresh_from_db()
-        self.assertEqual(self.student.jmm_course, 'BSIT-NEW')
+        self.assertEqual(list(Students.objects.values()), before)
+        self.assertTrue(Course.objects.filter(jmm_code='BSIT-NEW').exists())

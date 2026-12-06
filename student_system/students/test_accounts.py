@@ -41,7 +41,7 @@ class JMMAutomaticStudentTests(TestCase):
         form.save()
         record.refresh_from_db()
         self.assertEqual(record.jmm_student_id, old_id)
-        self.assertEqual(record.jmm_name, 'Edited Student 1')
+        self.assertEqual(record.jmm_full_name, 'Edited Student 1')
 
     def test_middle_name_optional_and_full_name_combined(self):
         self.assertFalse(StudentForm().fields['jmm_middle_name'].required)
@@ -53,11 +53,11 @@ class JMMAutomaticStudentTests(TestCase):
             self.assertTrue(form.is_valid(), form.errors)
             record = form.save(commit=False)
             record.save()
-            self.assertEqual(record.jmm_name, expected)
+            self.assertEqual(record.jmm_full_name, expected)
             record.delete()
 
-    def test_required_name_address_email_and_course(self):
-        for field in ('jmm_first_name', 'jmm_last_name', 'jmm_address', 'jmm_email', 'jmm_course'):
+    def test_required_name_address_and_email(self):
+        for field in ('jmm_first_name', 'jmm_last_name', 'jmm_address', 'jmm_email'):
             with self.subTest(field=field):
                 form = StudentForm(data=jmm_auto_student_data(**{field: '   '}))
                 self.assertFalse(form.is_valid())
@@ -174,7 +174,7 @@ class JMMPublicWorkspaceTests(TestCase):
                 self.assertRedirects(response, reverse(kind + '_list'))
                 record = model.objects.get()
                 detail = self.client.get(reverse(kind + '_detail', args=[record.pk]))
-                self.assertContains(detail, record.jmm_name)
+                self.assertContains(detail, record.jmm_full_name)
                 self.assertContains(detail, reverse(kind + '_update', args=[record.pk]))
                 response = self.client.post(reverse(kind + '_update', args=[record.pk]), data(jmm_first_name='Updated'))
                 self.assertRedirects(response, reverse(kind + '_list'))

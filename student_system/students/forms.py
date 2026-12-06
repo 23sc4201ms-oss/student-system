@@ -55,26 +55,12 @@ class JMMRecordForm(forms.ModelForm):
         return jmm_email
 
 class StudentForm(JMMRecordForm):
-    jmm_course = forms.ChoiceField(label='Course')
-
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        self.fields['jmm_course'].choices = [('', 'Select a course')] + [
-            (course.jmm_code, str(course)) for course in Course.objects.all()
-        ]
-        current = self.instance.jmm_course
-        if current and current not in dict(self.fields['jmm_course'].choices):
-            self.fields['jmm_course'].choices += [(current, current)]
-
     class Meta:
         model = Students
-        fields = ['jmm_first_name', 'jmm_middle_name', 'jmm_last_name', 'jmm_age', 'jmm_email', 'jmm_course', 'jmm_year_level', 'jmm_address']
+        fields = ['jmm_first_name', 'jmm_middle_name', 'jmm_last_name', 'jmm_age', 'jmm_email', 'jmm_year_level', 'jmm_address']
         widgets = {
             'jmm_address': forms.Textarea(attrs=JMM_ADDRESS_WIDGET_ATTRS),
         }
-
-    def clean_jmm_course(self):
-        return ' '.join(self.cleaned_data['jmm_course'].split()).upper()
 
     def clean_jmm_year_level(self):
         jmm_year = self.cleaned_data['jmm_year_level']

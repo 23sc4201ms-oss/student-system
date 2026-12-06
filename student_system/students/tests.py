@@ -14,11 +14,11 @@ from .models import Course, Students, Subject, Teachers
 
 def jmm_student_data(index=1, **changes):
     data = {
-        'jmm_student_id': f'STU-{index:04d}', 'jmm_name': f'Sample Student {index}',
+        'jmm_student_id': f'STU-{index:04d}',
         'jmm_first_name': 'Sample', 'jmm_middle_name': '', 'jmm_last_name': f'Student {index}',
         'jmm_address': '123 Sample Street, Manila',
         'jmm_age': 20, 'jmm_email': f'student{index}@example.com',
-        'jmm_course': 'BSIT', 'jmm_year_level': 1,
+        'jmm_year_level': 1,
     }
     data.update(changes)
     return data
@@ -26,10 +26,10 @@ def jmm_student_data(index=1, **changes):
 
 def jmm_teacher_data(index=1, **changes):
     data = {
-        'jmm_teacher_id': f'T-SC-{index:04d}', 'jmm_name': f'Sample Teacher {index}',
+        'jmm_teacher_id': f'T-SC-{index:04d}',
         'jmm_first_name': 'Sample', 'jmm_middle_name': '', 'jmm_last_name': f'Teacher {index}',
         'jmm_age': 35, 'jmm_email': f'teacher{index}@example.com',
-        'jmm_department': 'Information Technology', 'jmm_subject': 'Web Development',
+        'jmm_department': 'Information Technology',
         'jmm_address': '123 Faculty Street, Manila',
     }
     data.update(changes)
@@ -47,17 +47,17 @@ class JMMCrudMixin:
         self.assertRedirects(response, reverse(f'{self.kind}_list'))
         record = self.model.objects.get()
         response = self.client.get(reverse(f'{self.kind}_detail', args=[record.pk]))
-        self.assertContains(response, record.jmm_name)
+        self.assertContains(response, record.jmm_full_name)
         self.assertContains(response, record.jmm_email)
 
     def test_update_can_keep_own_id_and_email(self):
         record = self.model.objects.create(**self.data())
-        data = self.data(jmm_name='Updated Person')
+        data = self.data(jmm_first_name='Updated', jmm_last_name='Person')
         data.update(jmm_first_name='Updated', jmm_middle_name='', jmm_last_name='Person')
         response = self.client.post(reverse(f'{self.kind}_update', args=[record.pk]), data)
         self.assertRedirects(response, reverse(f'{self.kind}_list'))
         record.refresh_from_db()
-        self.assertEqual(record.jmm_name, 'Updated Person')
+        self.assertEqual(record.jmm_full_name, 'Updated Person')
         self.assertEqual(self.model.objects.count(), 1)
 
     def test_delete_requires_confirmation_then_post(self):
@@ -136,13 +136,13 @@ class JMMCrudMixin:
             self.assertEqual(self.client.get(reverse(f'{self.kind}_{operation}', args=[99999])).status_code, 404)
 
     def test_normalizes_values(self):
-        data = self.data(jmm_name='  Sample   Person  ', jmm_email='PERSON@EXAMPLE.COM')
+        data = self.data(jmm_email='PERSON@EXAMPLE.COM')
         data[self.id_field] = data[self.id_field].lower()
         data.update(jmm_first_name='  Sample  ', jmm_middle_name='', jmm_last_name=' Person  ')
         form = self.form_class(data=data)
         self.assertTrue(form.is_valid(), form.errors)
         record = form.save()
-        self.assertEqual(record.jmm_name, 'Sample Person')
+        self.assertEqual(record.jmm_full_name, 'Sample Person')
         self.assertEqual(record.jmm_email, 'person@example.com')
         if self.kind == 'teacher':
             self.assertEqual(getattr(record, self.id_field), data[self.id_field].upper())
@@ -219,14 +219,13 @@ class JMMDirectoryTests(TestCase):
     @classmethod
     def setUpTestData(cls):
         Students.objects.bulk_create([
-            Students(**jmm_student_data(i, jmm_course='BSIT' if i <= 11 else 'BSA', jmm_year_level=2 if i <= 11 else 4))
+            Students(**jmm_student_data(i, jmm_year_level=2 if i <= 11 else 4))
             for i in range(1, 14)
         ])
         Teachers.objects.bulk_create([
             Teachers(**jmm_teacher_data(
                 i,
                 jmm_department='IT' if i <= 11 else 'Business',
-                jmm_subject='Web' if i <= 11 else 'Accounting',
                 jmm_address='Quezon City' if i <= 11 else 'Makati City',
             ))
             for i in range(1, 14)
@@ -245,11 +244,11 @@ class JMMDirectoryTests(TestCase):
                 self.assertEqual(first.context['page_obj'].paginator.count, 13)
 
     def test_student_combined_filters_and_pagination_keep_query(self):
-        response = self.client.get(reverse('student_list'), {'q': 'Sample', 'course': 'BSIT', 'year_level': 2})
+        response = self.client.get(reverse('student_list'), {'q': 'Sample', 'year_level': 2})
         self.assertEqual(response.context['page_obj'].paginator.count, 11)
         self.assertEqual(len(response.context['page_obj']), 10)
-        self.assertContains(response, 'q=Sample&amp;course=BSIT&amp;year_level=2&amp;page=2')
-        response = self.client.get(reverse('student_list'), {'q': 'Sample', 'course': 'BSIT', 'year_level': 2, 'page': 2})
+        self.assertContains(response, 'q=Sample&amp;year_level=2&amp;page=2')
+        response = self.client.get(reverse('student_list'), {'q': 'Sample', 'year_level': 2, 'page': 2})
         self.assertEqual(len(response.context['page_obj']), 1)
 
     def test_teacher_combined_filters_and_pagination_keep_query(self):
@@ -285,7 +284,7 @@ class JMMDirectoryTests(TestCase):
     def test_student_column_order_matches_requirement(self):
         response = self.client.get(reverse('student_list'))
         html = response.content.decode()
-        positions = [html.index(f'>{label}</th>') for label in ('Student ID', 'Full Name', 'Age', 'Email', 'Course', 'Year Level', 'Actions')]
+        positions = [html.index(f'>{label}</th>') for label in ('Student ID', 'Full Name', 'Age', 'Email', 'Year Level', 'Address', 'Actions')]
         self.assertEqual(positions, sorted(positions))
 
     def test_navigation_header_and_footer_on_all_main_pages(self):
@@ -313,7 +312,7 @@ class JMMDirectoryTests(TestCase):
         count = Teachers.objects.count()
         call_command('seed_teachers', email_domain='email.com', stdout=output)
         self.assertEqual(Teachers.objects.count(), count)
-        maria = Teachers.objects.get(jmm_name='Maria Santos')
+        maria = Teachers.objects.get(jmm_first_name='Maria', jmm_last_name='Santos')
         self.assertEqual(maria.jmm_email, 'mariasantos@email.com')
         self.assertRegex(maria.jmm_teacher_id, r'^T-SC-[0-9]{4,}$')
         self.assertFalse(Teachers.objects.filter(jmm_teacher_id__startswith='DEMO-').exists())

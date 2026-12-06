@@ -6,7 +6,14 @@ A Django workspace for student and teacher records, with a simple overview, top 
 
 Production browser checks passed for student and teacher creation, editing, details, deletion, search, navigation, and mobile layouts. Temporary test records were removed. The footer is part of the document and appears after scrolling to the bottom. The Subjects page and teacher subject controls have been removed from the interface. The source is published in this repository. Automatic deployments from GitHub still require adding the GitHub Login Connection in the Vercel account; the current production deployment was published through the Vercel CLI.
 
-Custom model attributes and PostgreSQL columns use the `jmm_` prefix, including `jmm_student_id`, `jmm_name`, `jmm_email`, and `jmm_teacher_id`. Migration `0011_jmm_field_names` renames existing columns, constraints, and indexes while preserving records, account relationships, and ID counters. Earlier migrations retain their historical names so existing databases can upgrade correctly.
+Student and teacher records store first, middle, and last names separately. Full names are computed for display; neither table stores a `jmm_name`, account link, or subject. Students no longer store a course. The course catalog remains independent. The interface uses light blue accents and a minimal centered footer that appears after scrolling.
+
+| Table | Columns |
+| --- | --- |
+| `students` | `id`, `jmm_student__id`, `jmm_first_name`, `jmm_middle_name`, `jmm_last_name`, `jmm_age`, `jmm_email`, `jmm_year_level`, `jmm_address` |
+| `teachers` | `id`, `teacher_id`, `jmm_first_name`, `jmm_middle_name`, `jmm_last_name`, `jmm_age`, `jmm_email`, `jmm_department`, `jmm_address` |
+
+The Python model fields `jmm_student_id` and `jmm_teacher_id` map to the requested database column names using `db_column`. The old eleven-file migration chain is consolidated in `0001_jmm_initial`, which recognizes databases that already completed that chain. `0002_simplify_record_columns` removes the unwanted columns and renames the ID columns while preserving primary keys, retained record values, and ID counters. It also preserves legacy full names in the separate name fields when both first and last names were empty. Back up existing databases before applying the column removal. Databases with a partially applied old migration chain must finish that chain from the earlier release before upgrading.
 
 ## Run locally
 
