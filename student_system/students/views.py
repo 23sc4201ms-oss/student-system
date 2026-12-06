@@ -1,31 +1,22 @@
 from django.contrib import messages
 from django.core.paginator import Paginator
 from django.db import IntegrityError, transaction
-from django.db.models import Count, Q
+from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_http_methods, require_safe
 
-from .forms import CourseForm, StudentForm, SubjectForm, TeacherForm
-from .models import Course, Students, Subject, Teachers
+from .forms import CourseForm, StudentForm, TeacherForm
+from .models import Course, Students, Teachers
 
 
 @require_safe
 def home(request):
-    jmm_courses = list(Students.objects.values('jmm_course').annotate(total=Count('pk')).order_by('-total', 'jmm_course'))
-    jmm_total = Students.objects.count()
-    for jmm_course in jmm_courses:
-        jmm_course['percent'] = round(jmm_course['total'] / jmm_total * 100) if jmm_total else 0
     return render(request, 'students/home.html', {
-        'section': 'home', 'student_count': jmm_total,
+        'section': 'home', 'student_count': Students.objects.count(),
         'teacher_count': Teachers.objects.count(), 'course_count': Course.objects.count(),
-        'subject_count': Subject.objects.count(),
-        'recent_teachers': Teachers.objects.order_by('-pk')[:4],
-        'courses': jmm_courses, 'recent_students': Students.objects.order_by('-pk')[:5],
-        'year_counts': [
-            {'label': jmm_label, 'total': Students.objects.filter(jmm_year_level=jmm_year).count()}
-            for jmm_year, jmm_label in Students.YearLevel.choices
-        ],
+        'recent_teachers': Teachers.objects.order_by('-pk')[:5],
+        'recent_students': Students.objects.order_by('-pk')[:5],
     })
 
 
@@ -35,9 +26,9 @@ def about(request):
 
 
 @require_safe
-def catalog_list(request, kind):
-    model = Course if kind == 'course' else Subject
-    page = Paginator(model.objects.all(), 10).get_page(request.GET.get('page'))
+def catalog_list(request):
+    kind = 'course'
+    page = Paginator(Course.objects.all(), 10).get_page(request.GET.get('page'))
     return render(request, 'students/catalog_list.html', {
         'section': f'{kind}s', 'kind': kind, 'page_obj': page,
         'list_url': f'{kind}_list', 'create_url': f'{kind}_create',
@@ -45,9 +36,9 @@ def catalog_list(request, kind):
 
 
 @require_http_methods(['GET', 'POST', 'HEAD'])
-def catalog_create(request, kind):
-    form_class = CourseForm if kind == 'course' else SubjectForm
-    form = form_class(request.POST if request.method == 'POST' else None)
+def catalog_create(request):
+    kind = 'course'
+    form = CourseForm(request.POST if request.method == 'POST' else None)
     if request.method == 'POST' and form.is_valid():
         try:
             with transaction.atomic():
@@ -95,21 +86,17 @@ def teacher_list(request):
     jmm_records = Teachers.objects.all()
     jmm_query = request.GET.get('q', '').strip()
     jmm_department = request.GET.get('department', '').strip()
-    jmm_subject = request.GET.get('subject', '').strip()
     if jmm_query:
         jmm_records = jmm_records.filter(
             Q(jmm_teacher_id__icontains=jmm_query) | Q(jmm_name__icontains=jmm_query) | Q(jmm_email__icontains=jmm_query)
         )
     if jmm_department:
         jmm_records = jmm_records.filter(jmm_department__iexact=jmm_department)
-    if jmm_subject:
-        jmm_records = jmm_records.filter(jmm_subject__iexact=jmm_subject)
     jmm_page = Paginator(jmm_records, 10).get_page(request.GET.get('page'))
     return render(request, 'students/teacher_list.html', {
         'section': 'teachers', 'kind': 'teacher', 'page_obj': jmm_page,
-        'q': jmm_query, 'selected_department': jmm_department, 'selected_subject': jmm_subject,
+        'q': jmm_query, 'selected_department': jmm_department,
         'department_options': Teachers.objects.order_by('jmm_department').values_list('jmm_department', flat=True).distinct(),
-        'subject_options': Teachers.objects.order_by('jmm_subject').values_list('jmm_subject', flat=True).distinct(),
         'total_count': Teachers.objects.count(), 'list_url': 'teacher_list', 'create_url': 'teacher_create',
     })
 

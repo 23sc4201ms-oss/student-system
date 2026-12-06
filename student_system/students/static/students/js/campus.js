@@ -1,20 +1,26 @@
 const menuButton = document.querySelector('.menu-toggle');
-const sidebar = document.querySelector('#sidebar');
+const navigation = document.querySelector('#main-navigation');
 
 function closeMenu() {
-  document.body.classList.remove('sidebar-open');
+  document.body.classList.remove('navigation-open');
   menuButton?.setAttribute('aria-expanded', 'false');
 }
 
 menuButton?.addEventListener('click', () => {
-  const isOpen = document.body.classList.toggle('sidebar-open');
+  const isOpen = document.body.classList.toggle('navigation-open');
   menuButton.setAttribute('aria-expanded', String(isOpen));
 });
 document.addEventListener('click', (event) => {
-  if (!sidebar?.contains(event.target) && !menuButton?.contains(event.target)) closeMenu();
+  if (!navigation?.contains(event.target) && !menuButton?.contains(event.target)) closeMenu();
+});
+navigation?.addEventListener('click', (event) => {
+  if (event.target.closest('a')) closeMenu();
 });
 document.addEventListener('keydown', (event) => {
-  if (event.key === 'Escape') closeMenu();
+  if (event.key === 'Escape' && document.body.classList.contains('navigation-open')) {
+    closeMenu();
+    menuButton?.focus();
+  }
 });
 
 function setFormBusy(form) {
@@ -24,7 +30,7 @@ function setFormBusy(form) {
     button.dataset.originalLabel = button.textContent.trim();
   }
   button.disabled = true;
-  button.textContent = form.dataset.busyLabel || 'Saving…';
+  button.textContent = form.dataset.busyLabel || 'Saving...';
 }
 
 window.addEventListener('pageshow', (event) => {

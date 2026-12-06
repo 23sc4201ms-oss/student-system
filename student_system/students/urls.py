@@ -5,10 +5,8 @@ from . import views
 urlpatterns = [
     path('', views.home, name='home'),
     path('about/', views.about, name='about'),
-    path('courses/', views.catalog_list, {'kind': 'course'}, name='course_list'),
-    path('courses/add/', views.catalog_create, {'kind': 'course'}, name='course_create'),
-    path('subjects/', views.catalog_list, {'kind': 'subject'}, name='subject_list'),
-    path('subjects/add/', views.catalog_create, {'kind': 'subject'}, name='subject_create'),
+    path('courses/', views.catalog_list, name='course_list'),
+    path('courses/add/', views.catalog_create, name='course_create'),
     path('list/', views.student_list, name='student_list'),
     path('add/', views.student_create, name='student_create'),
     path('<int:pk>/', views.student_detail, name='student_detail'),

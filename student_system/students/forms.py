@@ -1,6 +1,6 @@
 from django import forms
 
-from .models import Course, Students, Subject, Teachers
+from .models import Course, Students, Teachers
 
 
 JMM_ADDRESS_WIDGET_ATTRS = {
@@ -86,19 +86,14 @@ class StudentForm(JMMRecordForm):
 class TeacherForm(JMMRecordForm):
     class Meta:
         model = Teachers
-        fields = ['jmm_first_name', 'jmm_middle_name', 'jmm_last_name', 'jmm_age', 'jmm_email', 'jmm_department', 'jmm_subject', 'jmm_address']
+        fields = ['jmm_first_name', 'jmm_middle_name', 'jmm_last_name', 'jmm_age', 'jmm_email', 'jmm_department', 'jmm_address']
         widgets = {
             'jmm_department': forms.TextInput(attrs={'placeholder': 'e.g. Information Technology'}),
-            'jmm_subject': forms.TextInput(attrs={'placeholder': 'e.g. Web Development'}),
             'jmm_address': forms.Textarea(attrs=JMM_ADDRESS_WIDGET_ATTRS),
         }
 
     def clean_jmm_department(self):
         return ' '.join(self.cleaned_data['jmm_department'].split())
-
-    def clean_jmm_subject(self):
-        return ' '.join(self.cleaned_data['jmm_subject'].split())
-
 
 class CourseForm(forms.ModelForm):
     class Meta:
@@ -116,18 +111,3 @@ class CourseForm(forms.ModelForm):
 
     def clean_jmm_name(self):
         return ' '.join(self.cleaned_data['jmm_name'].split())
-
-
-class SubjectForm(forms.ModelForm):
-    class Meta:
-        model = Subject
-        fields = ['jmm_name']
-
-    def clean_jmm_name(self):
-        name = ' '.join(self.cleaned_data['jmm_name'].split())
-        existing = Subject.objects.filter(jmm_name__iexact=name)
-        if self.instance.pk:
-            existing = existing.exclude(pk=self.instance.pk)
-        if existing.exists():
-            raise forms.ValidationError('This subject is already registered.')
-        return name

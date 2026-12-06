@@ -1,10 +1,10 @@
 # JMM Campus
 
-A Django workspace for student and teacher records, with an overview dashboard, searchable directories, course and subject catalogs, automatic record IDs, and responsive layouts. The workspace has no login or logout: visitors can view, create, edit, and delete records. POST requests still require CSRF protection and deletion requires confirmation.
+A Django workspace for student and teacher records, with a simple overview, top navigation, searchable directories, a course catalog, automatic record IDs, and responsive layouts. The workspace has no login or logout: visitors can view, create, edit, and delete records. POST requests still require CSRF protection and deletion requires confirmation.
 
 **Live app:** [student-system-kohl.vercel.app](https://student-system-kohl.vercel.app) — deployed in the **JERSON (`jerson19`)** Vercel team and connected to Neon **JERSON / Student System / production / jmm_db**.
 
-Production browser checks passed for student and teacher creation, editing, details, deletion, search, navigation, and mobile layouts. Temporary test records were removed. The source is published in this repository. Automatic deployments from GitHub still require adding the GitHub Login Connection in the Vercel account; the current production deployment was published through the Vercel CLI.
+Production browser checks passed for student and teacher creation, editing, details, deletion, search, navigation, and mobile layouts. Temporary test records were removed. The footer is part of the document and appears after scrolling to the bottom. The Subjects page and teacher subject controls have been removed from the interface. The source is published in this repository. Automatic deployments from GitHub still require adding the GitHub Login Connection in the Vercel account; the current production deployment was published through the Vercel CLI.
 
 Custom model attributes and PostgreSQL columns use the `jmm_` prefix, including `jmm_student_id`, `jmm_name`, `jmm_email`, and `jmm_teacher_id`. Migration `0011_jmm_field_names` renames existing columns, constraints, and indexes while preserving records, account relationships, and ID counters. Earlier migrations retain their historical names so existing databases can upgrade correctly.
 
@@ -19,7 +19,7 @@ python -m venv .venv
 .\.venv\Scripts\python.exe student_system/manage.py runserver
 ```
 
-Open `http://127.0.0.1:8000/`. Migrations populate the course catalog; they do not require creating a sign-in account. Student and teacher records are managed separately, and course and subject totals come from their catalogs.
+Open `http://127.0.0.1:8000/`. Migrations populate the course catalog; they do not require creating a sign-in account. Student and teacher records are managed separately, and the overview shows student, teacher, and course totals.
 
 ## Neon and Vercel
 

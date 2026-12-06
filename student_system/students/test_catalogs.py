@@ -1,12 +1,9 @@
-from django import forms
 from django.contrib.auth import get_user_model
-from django.db import connection
-from django.db.migrations.executor import MigrationExecutor
-from django.test import Client, TestCase, TransactionTestCase
+from django.test import Client, TestCase
 from django.urls import reverse
 
 from .forms import StudentForm, TeacherForm
-from .models import Course, Students, Subject, Teachers
+from .models import Course, Students, Teachers
 from .tests import jmm_student_data, jmm_teacher_data
 
 
@@ -19,7 +16,6 @@ class JMMCatalogTests(TestCase):
         cls.teacher_user = User.objects.create_user('catalogteacher')
         cls.student = Students.objects.create(**jmm_student_data(jmm_user=cls.student_user))
         cls.teacher = Teachers.objects.create(**jmm_teacher_data(jmm_user=cls.teacher_user))
-        Subject.objects.get_or_create(jmm_name='Web Development')
 
     def setUp(self):
         self.client.force_login(self.admin)
@@ -35,32 +31,28 @@ class JMMCatalogTests(TestCase):
         self.assertRedirects(response, reverse('student_list'))
         self.assertEqual(Students.objects.get(jmm_email='student2@example.com').jmm_course, 'BSED')
 
-    def test_teacher_form_uses_subject_input_and_address_without_add_subject(self):
-        teacher_form = TeacherForm()
-        self.assertIn('jmm_subject', teacher_form.fields)
-        self.assertIsInstance(teacher_form.fields['jmm_subject'].widget, forms.TextInput)
-        self.assertIn('jmm_address', teacher_form.fields)
+    def test_teacher_form_without_subject_creates_contact_and_department_details(self):
+        self.assertNotIn('jmm_subject', TeacherForm().fields)
+        self.assertIn('jmm_address', TeacherForm().fields)
         form_page = self.client.get(reverse('teacher_create'))
-        self.assertNotContains(form_page, 'Add subject')
-        self.assertNotContains(form_page, 'Select a subject')
+        self.assertNotContains(form_page, 'id_jmm_subject')
         response = self.client.post(reverse('teacher_create'), jmm_teacher_data(
             2, jmm_first_name='  Maria ', jmm_middle_name=' Ana ', jmm_last_name=' Santos ',
-            jmm_subject='  Data   Science ', jmm_address='456 Campus Ave, Manila', jmm_name='Ignored Full Name',
+            jmm_address='456 Campus Ave, Manila', jmm_name='Ignored Full Name',
         ))
         self.assertRedirects(response, reverse('teacher_list'))
         teacher = Teachers.objects.get(jmm_email='teacher2@example.com')
         self.assertEqual(teacher.jmm_name, 'Maria Ana Santos')
-        self.assertEqual(teacher.jmm_subject, 'Data Science')
+        self.assertEqual(teacher.jmm_subject, '')
         self.assertEqual(teacher.jmm_address, '456 Campus Ave, Manila')
         self.assertEqual((teacher.jmm_first_name, teacher.jmm_middle_name, teacher.jmm_last_name), ('Maria', 'Ana', 'Santos'))
         response = self.client.get(reverse('teacher_list'))
         self.assertContains(response, 'Full Name</th>')
         self.assertContains(response, 'Maria Ana Santos')
-        self.assertNotContains(response, 'First name</th>')
+        self.assertNotContains(response, '>Subject</th>')
         detail = self.client.get(reverse('teacher_detail', args=[teacher.pk]))
         self.assertContains(detail, '456 Campus Ave, Manila')
-        self.assertContains(detail, '<dt>Subject</dt>')
-        self.assertContains(detail, 'Data Science')
+        self.assertNotContains(detail, '<dt>Subject</dt>')
 
     def test_teacher_names_required_except_middle_and_edit_keeps_id(self):
         for field in ('jmm_first_name', 'jmm_last_name'):
@@ -81,7 +73,7 @@ class JMMCatalogTests(TestCase):
         for form in (
             StudentForm(data=jmm_student_data(2, jmm_course='UNREGISTERED')),
             TeacherForm(data=jmm_teacher_data(2, jmm_address='   ')),
-            TeacherForm(data=jmm_teacher_data(2, jmm_subject='   ')),
+            TeacherForm(data=jmm_teacher_data(2, jmm_department='   ')),
         ):
             self.assertFalse(form.is_valid())
         self.assertEqual(Students.objects.count(), 1)
@@ -90,18 +82,15 @@ class JMMCatalogTests(TestCase):
     def test_duplicate_catalog_names_are_case_insensitive(self):
         response = self.client.post(reverse('course_create'), {'jmm_code': 'bsit'})
         self.assertContains(response, 'This course code is already registered.')
-        response = self.client.post(reverse('subject_create'), {'jmm_name': 'web development'})
-        self.assertContains(response, 'This subject is already registered.')
-        self.assertEqual(Subject.objects.filter(jmm_name__iexact='Web Development').count(), 1)
 
     def test_catalog_management_is_public_and_requires_csrf(self):
         self.client.logout()
-        for kind in ('course', 'subject'):
+        for kind in ('course',):
             self.assertEqual(self.client.get(reverse(f'{kind}_list')).status_code, 200)
             self.assertEqual(self.client.get(reverse(f'{kind}_create')).status_code, 200)
             self.assertEqual(self.client.post(reverse(f'{kind}_create'), {}).status_code, 200)
         client = Client(enforce_csrf_checks=True)
-        for kind in ('course', 'subject'):
+        for kind in ('course',):
             self.assertEqual(client.post(reverse(f'{kind}_create'), {}).status_code, 403)
 
     def test_admin_catalog_renames_update_existing_record_selections(self):

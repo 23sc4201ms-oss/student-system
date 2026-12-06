@@ -153,7 +153,7 @@ class JMMTeacherIDConcurrencyTests(TransactionTestCase):
 
 class JMMPublicWorkspaceTests(TestCase):
     def test_pages_open_without_an_account_and_navigation_has_no_auth_actions(self):
-        for route in ('home', 'student_list', 'teacher_list', 'course_list', 'subject_list', 'about', 'student_create', 'teacher_create'):
+        for route in ('home', 'student_list', 'teacher_list', 'course_list', 'about', 'student_create', 'teacher_create'):
             with self.subTest(route=route):
                 response = self.client.get(reverse(route))
                 self.assertEqual(response.status_code, 200)
@@ -196,7 +196,7 @@ class JMMPublicWorkspaceTests(TestCase):
                 with self.subTest(route=name):
                     self.assertEqual(client.post(reverse(name, args=args), data()).status_code, 403)
             self.assertTrue(model.objects.filter(pk=record.pk).exists())
-        for kind in ('course', 'subject'):
+        for kind in ('course',):
             self.assertEqual(client.post(reverse(kind + '_create'), {}).status_code, 403)
 
     def test_successful_browser_form_post_with_csrf(self):
@@ -207,10 +207,22 @@ class JMMPublicWorkspaceTests(TestCase):
         response = client.post(reverse('student_create'), {**jmm_auto_student_data(), 'csrfmiddlewaretoken': token})
         self.assertRedirects(response, reverse('student_list'))
 
-    def test_new_student_is_in_recent_records_and_chart_counts(self):
+    def test_new_student_is_in_recent_records_and_totals(self):
         self.client.post(reverse('student_create'), jmm_auto_student_data())
         response = self.client.get(reverse('home'))
         self.assertEqual(response.context['student_count'], 1)
-        self.assertEqual(response.context['courses'], [{'jmm_course': 'BSIT', 'total': 1, 'percent': 100}])
-        self.assertEqual(response.context['year_counts'][0]['total'], 1)
+        self.assertEqual(len(response.context['recent_students']), 1)
+        self.assertEqual(response.context['teacher_count'], 0)
         self.assertContains(response, 'Sample Student 1')
+
+    def test_subject_pages_and_controls_are_removed(self):
+        for path in ('/students/subjects/', '/students/subjects/add/'):
+            for method in ('get', 'post'):
+                with self.subTest(path=path, method=method):
+                    self.assertEqual(getattr(self.client, method)(path).status_code, 404)
+        for route in ('home', 'student_list', 'teacher_list', 'teacher_create', 'course_list', 'about'):
+            response = self.client.get(reverse(route))
+            self.assertNotContains(response, '/students/subjects/')
+            self.assertNotContains(response, 'id_jmm_subject')
+            self.assertNotContains(response, '>Subject<')
+            self.assertNotContains(response, '>Subjects<')

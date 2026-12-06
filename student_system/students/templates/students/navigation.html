@@ -1,15 +1,7 @@
-<aside class="sidebar" id="sidebar">
-    <a class="brand" href="{% url 'home' %}"><span class="brand-mark">{% include 'students/icon.html' with name='book' %}</span><span><strong>JMM<span class="brand-period"> Campus</span></strong><small>STUDENT &amp; TEACHER PORTAL</small></span></a>
-    <div class="sidebar-rule"></div><p class="nav-label">YOUR WORKSPACE</p>
-    <nav class="main-navigation" aria-label="Main navigation">
-        <a href="{% url 'home' %}"{% if section == 'home' %} aria-current="page" class="active"{% endif %}>{% include 'students/icon.html' with name='home' %} Overview<span class="nav-active-dot"></span></a>
-        <a href="{% url 'student_list' %}"{% if section == 'students' %} aria-current="page" class="active"{% endif %}>{% include 'students/icon.html' with name='students' %} Students<span class="nav-active-dot"></span></a>
-        <a href="{% url 'teacher_list' %}"{% if section == 'teachers' %} aria-current="page" class="active"{% endif %}>{% include 'students/icon.html' with name='teachers' %} Teachers<span class="nav-active-dot"></span></a>
-        <span class="nav-label nav-label-inner">ACADEMICS</span>
-        <a href="{% url 'course_list' %}"{% if section == 'courses' %} aria-current="page" class="active"{% endif %}>{% include 'students/icon.html' with name='book' %} Courses</a>
-        <a href="{% url 'subject_list' %}"{% if section == 'subjects' %} aria-current="page" class="active"{% endif %}>{% include 'students/icon.html' with name='book' %} Subjects</a>
-        <span class="nav-label nav-label-inner">RESOURCES</span>
-        <a href="{% url 'about' %}"{% if section == 'about' %} aria-current="page" class="active"{% endif %}>{% include 'students/icon.html' with name='info' %} About the system</a>
-    </nav>
-    <div class="sidebar-bottom"><div class="sidebar-note"><span class="sidebar-note-icon">{% include 'students/icon.html' with name='students' %}</span><strong>A place for everyone.</strong><p>Students, teachers, and the details that bring your campus together.</p><a href="{% url 'student_create' %}">Add a student &rarr;</a></div><div class="sidebar-signature"><span class="signature-mark">JMM</span><div><strong>Campus workspace</strong><small>Student &amp; teacher records</small></div></div></div>
-</aside>
+<nav class="main-navigation" id="main-navigation" aria-label="Main navigation">
+    <a href="{% url 'home' %}"{% if section == 'home' %} class="active" aria-current="page"{% endif %}>Overview</a>
+    <a href="{% url 'student_list' %}"{% if section == 'students' %} class="active" aria-current="page"{% endif %}>Students</a>
+    <a href="{% url 'teacher_list' %}"{% if section == 'teachers' %} class="active" aria-current="page"{% endif %}>Teachers</a>
+    <a href="{% url 'course_list' %}"{% if section == 'courses' %} class="active" aria-current="page"{% endif %}>Courses</a>
+    <a href="{% url 'about' %}"{% if section == 'about' %} class="active" aria-current="page"{% endif %}>About</a>
+</nav>

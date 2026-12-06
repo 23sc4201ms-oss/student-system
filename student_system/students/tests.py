@@ -253,12 +253,12 @@ class JMMDirectoryTests(TestCase):
         self.assertEqual(len(response.context['page_obj']), 1)
 
     def test_teacher_combined_filters_and_pagination_keep_query(self):
-        response = self.client.get(reverse('teacher_list'), {'q': 'Sample', 'department': 'IT', 'subject': 'Web'})
+        response = self.client.get(reverse('teacher_list'), {'q': 'Sample', 'department': 'IT'})
         self.assertEqual(response.context['page_obj'].paginator.count, 11)
-        self.assertContains(response, 'department=IT&amp;subject=Web&amp;page=2')
-        self.assertContains(response, '>Subject</th>')
+        self.assertContains(response, 'department=IT&amp;page=2')
+        self.assertNotContains(response, '>Subject</th>')
         self.assertContains(response, '>Address</th>')
-        response = self.client.get(reverse('teacher_list'), {'q': 'Sample', 'department': 'IT', 'subject': 'Web', 'page': 2})
+        response = self.client.get(reverse('teacher_list'), {'q': 'Sample', 'department': 'IT', 'page': 2})
         self.assertEqual(len(response.context['page_obj']), 1)
 
     def test_search_by_id_name_and_email(self):
@@ -293,7 +293,8 @@ class JMMDirectoryTests(TestCase):
             response = self.client.get(reverse(page))
             self.assertEqual(response.status_code, 200)
             self.assertContains(response, 'aria-label="Main navigation"')
-            self.assertContains(response, 'id="sidebar"')
+            self.assertContains(response, 'id="main-navigation"')
+            self.assertNotContains(response, 'id="sidebar"')
             self.assertContains(response, '<header class="topbar">')
             self.assertContains(response, '<footer class="site-footer">')
             for target in ('home', 'student_list', 'teacher_list', 'about'):
