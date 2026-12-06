@@ -17,8 +17,8 @@ Open `http://127.0.0.1:8000/`. Migrations populate the course catalog; they do n
 
 ## Neon and Vercel
 
-1. In the **JERSON** Neon account, select the intended project and create **`jmm_db`**. This app rejects database URLs pointing to another database.
-2. The **`student-system`** Vercel project has been created in the **Jamvis** team: [open project settings](https://vercel.com/jamvis/student-system/settings). Connect **`23sc4201ms-oss/student-system`** in its Git settings after authorizing that GitHub account in Vercel. Use the repository root as the Root Directory. `vercel.json` provides the build command and `pyproject.toml` provides the WSGI entrypoint. Avoid replacing the unrelated `student-information-system` project linked to another repository.
+1. In the **JERSON** Neon organization, use the **`student-system`** project and its **`main`** branch. The PostgreSQL database is **`jmm_db`** in the Singapore region. This app rejects database URLs pointing to another database.
+2. Deploy **`student-system`** in the **JERSON (`jerson19`)** Vercel team: [open project settings](https://vercel.com/jerson19/student-system/settings). The source repository is **`23sc4201ms-oss/student-system`**. Use the repository root as the Root Directory. `vercel.json` provides the build command and `pyproject.toml` provides the WSGI entrypoint.
 3. Set production environment variables in Vercel:
 
 | Variable | Value |
