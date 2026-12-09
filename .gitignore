@@ -13,3 +13,6 @@ student_system/staticfiles/
 artifacts/
 node_modules/
 .DS_Store
+
+.vercel
+.env*
