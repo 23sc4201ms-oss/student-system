@@ -3,7 +3,7 @@
 {% block content %}
 <div class="page-heading">
     <div><p class="eyebrow">CAMPUS RECORDS</p><h1>Overview</h1><p class="page-description">Manage your students, teachers, and courses.</p></div>
-    <div class="heading-actions"><a class="btn btn-secondary" href="{% url 'teacher_create' %}">{% include 'students/icon.html' with name='plus' %} Manarom kay teacher</a><a class="btn btn-primary" href="{% url 'student_create' %}">{% include 'students/icon.html' with name='plus' %} Add student</a></div>
+    <div class="heading-actions"><a class="btn btn-secondary" href="{% url 'teacher_create' %}">{% include 'students/icon.html' with name='plus' %} Add teacher</a><a class="btn btn-primary" href="{% url 'student_create' %}">{% include 'students/icon.html' with name='plus' %} Add student</a></div>
 </div>
 <section class="overview-summary" aria-label="Record totals">
     <a class="summary-item" href="{% url 'student_list' %}"><span class="summary-symbol">{% include 'students/icon.html' with name='students' %}</span><div><span>Students</span><strong>{{ student_count }}</strong></div><span class="summary-arrow" aria-hidden="true">&nearr;</span></a>
