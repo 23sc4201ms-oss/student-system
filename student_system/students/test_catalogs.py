@@ -2,9 +2,12 @@ from django.contrib.auth import get_user_model
 from django.test import Client, TestCase
 from django.urls import reverse
 
-from .forms import StudentForm, TeacherForm
-from .models import Course, Students, Teachers
-from .tests import jmm_student_data, jmm_teacher_data
+from .forms import StudentForm
+from teachers.forms import TeacherForm
+from .models import Course, Students
+from teachers.models import Teachers
+from .tests import jmm_student_data
+from teachers.test_helpers import jmm_teacher_data
 
 
 class JMMCatalogTests(TestCase):

@@ -10,12 +10,14 @@ Student and teacher records store first, middle, and last names separately. Full
 
 | Table | Columns |
 | --- | --- |
-| `students` | `id`, `jmm_student__id`, `jmm_first_name`, `jmm_middle_name`, `jmm_last_name`, `jmm_age`, `jmm_email`, `jmm_course`, `jmm_year_level`, `jmm_address` |
-| `teachers` | `id`, `teacher_id`, `jmm_first_name`, `jmm_middle_name`, `jmm_last_name`, `jmm_age`, `jmm_email`, `jmm_department`, `jmm_address` |
+| `students` | `id`, `jmm_student__id`, `jmm_first_name`, `jmm_middle_name`, `jmm_last_name`, `jmm_age`, `jmm_email`, `jmm_year_level`, `jmm_course`, `jmm_address` |
+| `teachers` | `id`, `jmm_teacher_id`, `jmm_first_name`, `jmm_middle_name`, `jmm_last_name`, `jmm_age`, `jmm_email`, `jmm_department`, `jmm_address` |
 
-The Python model fields `jmm_student_id` and `jmm_teacher_id` map to the requested database column names using `db_column`. The old eleven-file migration chain is consolidated in `0001_jmm_initial`, which recognizes databases that already completed that chain. `0002_simplify_record_columns` removes the unwanted columns and renames the ID columns while preserving primary keys, retained record values, and ID counters. It also preserves legacy full names in the separate name fields when both first and last names were empty. `0003_restore_student_course` restores the student course column. Records whose original course is unavailable remain unassigned until edited; new and edited student forms require a course. Back up existing databases before applying schema changes. Databases with a partially applied old migration chain must finish that chain from the earlier release before upgrading.
+The Python student field `jmm_student_id` maps to database column `jmm_student__id` using `db_column`; the teacher field and column are both `jmm_teacher_id`. The old eleven-file migration chain is consolidated in `0001_jmm_initial`, which recognizes databases that already completed that chain. `0002_simplify_record_columns` removes the unwanted columns and renames the ID columns while preserving primary keys, retained record values, and ID counters. It also preserves legacy full names in the separate name fields when both first and last names were empty. `0003_restore_student_course` restores the student course column. `0004_order_record_columns` renames `teacher_id` to `jmm_teacher_id` and arranges the actual PostgreSQL columns in the exact order above. It stages values inside the existing tables in a single transaction, retaining table identities, primary keys, ID sequences, constraints, indexes, defaults, and records. It creates no tables or views. Unhandled external column dependencies cause a rollback. Records whose original course is unavailable remain unassigned until edited; new and edited student forms require a course. Back up existing databases before applying schema changes. Databases with a partially applied old migration chain must finish that chain from the earlier release before upgrading.
 
 ## Run locally
+
+Teacher models, forms, views, URL routes, admin registration, templates, tests, and the `seed_teachers` command live in `student_system/teachers`, registered as `teachers.apps.TeachersConfig`. Shared record validation and view helpers live in `student_system/common`. Teacher URLs remain under `/students/teachers/`. The teacher app's initial migration and `students/0005_move_teachers_to_own_app` transfer model ownership without recreating the existing `teachers` or `teacher_id_sequences` tables; existing content type IDs and permission assignments are preserved. Apply both with the normal `migrate` command.
 
 Use Python 3.13 or 3.14 and PostgreSQL. Create a PostgreSQL database named `jmm_db`, copy `.env.example` to `.env`, set your PostgreSQL credentials, and generate a unique `DJANGO_SECRET_KEY`.
 
@@ -56,7 +58,7 @@ Deployment configuration follows the official [Vercel Django guide](https://verc
 ```powershell
 .\.venv\Scripts\python.exe student_system/manage.py check
 .\.venv\Scripts\python.exe student_system/manage.py makemigrations --check --dry-run
-.\.venv\Scripts\python.exe student_system/manage.py test students --noinput
+.\.venv\Scripts\python.exe student_system/manage.py test students teachers --noinput
 ```
 
 Tests use a separate PostgreSQL database, `test_jmm_db`, created and removed by Django. They cover public CRUD, validation, filters, pagination, CSRF, automatic IDs, concurrency, migration preservation, and production settings. The PostgreSQL test role needs permission to create databases.

@@ -1,23 +1,14 @@
 from django.contrib import messages
 from django.core.paginator import Paginator
 from django.db import IntegrityError, transaction
-from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect, render
-from django.utils import timezone
 from django.views.decorators.http import require_http_methods, require_safe
 
-from .forms import CourseForm, StudentForm, TeacherForm
-from .models import Course, Students, Teachers
+from common.views import jmm_record_delete, jmm_record_form, jmm_search_records
+from teachers.models import Teachers
 
-
-def jmm_search_records(records, query, id_field):
-    for term in query.split():
-        records = records.filter(
-            Q(**{f'{id_field}__icontains': term})
-            | Q(jmm_first_name__icontains=term) | Q(jmm_middle_name__icontains=term)
-            | Q(jmm_last_name__icontains=term) | Q(jmm_email__icontains=term)
-        )
-    return records
+from .forms import CourseForm, StudentForm
+from .models import Course, Students
 
 
 @require_safe
@@ -92,47 +83,6 @@ def student_list(request):
     })
 
 
-@require_safe
-def teacher_list(request):
-    jmm_records = Teachers.objects.all()
-    jmm_query = request.GET.get('q', '').strip()
-    jmm_department = request.GET.get('department', '').strip()
-    if jmm_query:
-        jmm_records = jmm_search_records(jmm_records, jmm_query, 'jmm_teacher_id')
-    if jmm_department:
-        jmm_records = jmm_records.filter(jmm_department__iexact=jmm_department)
-    jmm_page = Paginator(jmm_records, 10).get_page(request.GET.get('page'))
-    return render(request, 'students/teacher_list.html', {
-        'section': 'teachers', 'kind': 'teacher', 'page_obj': jmm_page,
-        'q': jmm_query, 'selected_department': jmm_department,
-        'department_options': Teachers.objects.order_by('jmm_department').values_list('jmm_department', flat=True).distinct(),
-        'total_count': Teachers.objects.count(), 'list_url': 'teacher_list', 'create_url': 'teacher_create',
-    })
-
-
-def jmm_record_form(request, jmm_model, jmm_form_class, jmm_kind, pk=None):
-    jmm_record = get_object_or_404(jmm_model, pk=pk) if pk is not None else None
-    jmm_form = jmm_form_class(request.POST if request.method == 'POST' else None, instance=jmm_record)
-    if request.method == 'POST' and jmm_form.is_valid():
-        try:
-            with transaction.atomic():
-                jmm_form.save()
-        except IntegrityError:
-            jmm_form.add_error(None, 'This ID or email was just registered by another request. Please check your entries.')
-        else:
-            jmm_saved = jmm_form.instance
-            jmm_id = jmm_saved.jmm_student_id if jmm_kind == 'student' else jmm_saved.jmm_teacher_id
-            messages.success(request, f'{jmm_kind.title()} record {jmm_id} {"updated" if jmm_record else "created"} successfully.')
-            return redirect(f'{jmm_kind}_list')
-    return render(request, f'{jmm_kind}_form.html', {
-        'section': f'{jmm_kind}s', 'kind': jmm_kind, 'form': jmm_form,
-        'title': f'{"Edit" if jmm_record else "Add"} {jmm_kind}',
-        'record': jmm_record, 'list_url': f'{jmm_kind}_list',
-        'student_id_example': f'{timezone.localdate():%y}-SC-0001',
-        'teacher_id_format': 'T-SC-0001',
-    })
-
-
 @require_http_methods(['GET', 'POST', 'HEAD'])
 def student_create(request):
     return jmm_record_form(request, Students, StudentForm, 'student')
@@ -144,34 +94,8 @@ def student_update(request, pk):
 
 
 @require_http_methods(['GET', 'POST', 'HEAD'])
-def teacher_create(request):
-    return jmm_record_form(request, Teachers, TeacherForm, 'teacher')
-
-
-@require_http_methods(['GET', 'POST', 'HEAD'])
-def teacher_update(request, pk):
-    return jmm_record_form(request, Teachers, TeacherForm, 'teacher', pk)
-
-
-def jmm_record_delete(request, jmm_model, jmm_kind, pk):
-    jmm_record = get_object_or_404(jmm_model, pk=pk)
-    if request.method == 'POST':
-        jmm_record.delete()
-        messages.success(request, f'{jmm_kind.title()} record deleted successfully.')
-        return redirect(f'{jmm_kind}_list')
-    return render(request, f'{jmm_kind}_confirm_delete.html', {
-        'section': f'{jmm_kind}s', 'kind': jmm_kind, 'record': jmm_record, 'list_url': f'{jmm_kind}_list',
-    })
-
-
-@require_http_methods(['GET', 'POST', 'HEAD'])
 def student_delete(request, pk):
     return jmm_record_delete(request, Students, 'student', pk)
-
-
-@require_http_methods(['GET', 'POST', 'HEAD'])
-def teacher_delete(request, pk):
-    return jmm_record_delete(request, Teachers, 'teacher', pk)
 
 
 @require_safe
@@ -182,14 +106,4 @@ def student_detail(request, pk):
         'kind': 'student', 'record': jmm_record,
         'can_edit_record': True,
         'list_url': 'student_list', 'update_url': 'student_update', 'delete_url': 'student_delete',
-    })
-
-
-@require_safe
-def teacher_detail(request, pk):
-    jmm_record = get_object_or_404(Teachers, pk=pk)
-    return render(request, 'students/record_detail.html', {
-        'section': 'teachers',
-        'kind': 'teacher', 'record': jmm_record, 'can_edit_record': True,
-        'list_url': 'teacher_list', 'update_url': 'teacher_update', 'delete_url': 'teacher_delete',
     })

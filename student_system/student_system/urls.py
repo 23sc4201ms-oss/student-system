@@ -23,5 +23,6 @@ urlpatterns = [
     path('healthz/', lambda request: HttpResponse('ok', content_type='text/plain'), name='healthz'),
     path('', RedirectView.as_view(pattern_name='home', permanent=False)),
     path('admin/', admin.site.urls),
+    path('students/teachers/', include('teachers.urls')),
     path('students/', include('students.urls')),
 ]

@@ -1,20 +1,18 @@
 -- Run in pgAdmin while connected to jmm_db.
 -- Student columns in the requested display order.
-SELECT jmm_student_id AS "Student ID", jmm_name AS "Full Name",
-       jmm_age AS "Age", jmm_email AS "Email", jmm_course AS "Course",
-       jmm_year_level AS "Year Level"
+SELECT id, jmm_student__id, jmm_first_name, jmm_middle_name, jmm_last_name,
+       jmm_age, jmm_email, jmm_year_level, jmm_course, jmm_address
 FROM public.students
-ORDER BY jmm_student_id, id;
+ORDER BY jmm_student__id, id;
 
 -- Teacher records.
-SELECT jmm_teacher_id AS "Teacher ID", jmm_name AS "Full Name",
-       jmm_age AS "Age", jmm_email AS "Email",
-       jmm_department AS "Department", jmm_address AS "Address"
+SELECT id, jmm_teacher_id, jmm_first_name, jmm_middle_name, jmm_last_name,
+       jmm_age, jmm_email, jmm_department, jmm_address
 FROM public.teachers
 ORDER BY jmm_teacher_id, id;
 
 -- Equivalent to the first directory page (10 records).
-SELECT * FROM public.students ORDER BY jmm_student_id, id LIMIT 10 OFFSET 0;
+SELECT * FROM public.students ORDER BY jmm_student__id, id LIMIT 10 OFFSET 0;
 SELECT * FROM public.teachers ORDER BY jmm_teacher_id, id LIMIT 10 OFFSET 0;
 
 -- Counts and migration history.

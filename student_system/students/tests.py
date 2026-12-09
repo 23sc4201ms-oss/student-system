@@ -8,8 +8,11 @@ from django.db.migrations.executor import MigrationExecutor
 from django.test import Client, TestCase, TransactionTestCase
 from django.urls import reverse
 
-from .forms import StudentForm, TeacherForm
-from .models import Course, Students, Subject, Teachers
+from .forms import StudentForm
+from teachers.forms import TeacherForm
+from .models import Course, Students, Subject
+from teachers.models import Teachers
+from teachers.test_helpers import jmm_teacher_data
 
 
 def jmm_student_data(index=1, **changes):
@@ -19,18 +22,6 @@ def jmm_student_data(index=1, **changes):
         'jmm_address': '123 Sample Street, Manila',
         'jmm_age': 20, 'jmm_email': f'student{index}@example.com',
         'jmm_course': 'BSIT', 'jmm_year_level': 1,
-    }
-    data.update(changes)
-    return data
-
-
-def jmm_teacher_data(index=1, **changes):
-    data = {
-        'jmm_teacher_id': f'T-SC-{index:04d}',
-        'jmm_first_name': 'Sample', 'jmm_middle_name': '', 'jmm_last_name': f'Teacher {index}',
-        'jmm_age': 35, 'jmm_email': f'teacher{index}@example.com',
-        'jmm_department': 'Information Technology',
-        'jmm_address': '123 Faculty Street, Manila',
     }
     data.update(changes)
     return data
@@ -64,7 +55,7 @@ class JMMCrudMixin:
         record = self.model.objects.create(**self.data())
         url = reverse(f'{self.kind}_delete', args=[record.pk])
         response = self.client.get(url)
-        self.assertTemplateUsed(response, f'{self.kind}_confirm_delete.html')
+        self.assertTemplateUsed(response, 'teachers/teacher_confirm_delete.html' if self.kind == 'teacher' else 'student_confirm_delete.html')
         self.assertContains(response, 'Confirm delete')
         self.assertContains(response, 'Cancel, keep record')
         self.assertTrue(self.model.objects.filter(pk=record.pk).exists())
@@ -120,7 +111,7 @@ class JMMCrudMixin:
         form = self.form_class(data=self.data(jmm_email=''))
         self.assertFalse(form.is_valid())
         self.assertIn('jmm_email', form.errors)
-        self.assertTemplateUsed(response, f'{self.kind}_form.html')
+        self.assertTemplateUsed(response, 'teachers/teacher_form.html' if self.kind == 'teacher' else 'student_form.html')
         self.assertTemplateUsed(response, 'base.html')
 
     def test_post_without_csrf_cannot_create_or_delete(self):
@@ -189,27 +180,6 @@ class JMMStudentCrudTests(JMMCrudMixin, TestCase):
             with self.subTest(changes=changes):
                 with self.assertRaises(IntegrityError), transaction.atomic():
                     Students.objects.create(**self.data(2, **changes))
-
-
-class JMMTeacherCrudTests(JMMCrudMixin, TestCase):
-    model = Teachers
-    form_class = TeacherForm
-    kind = 'teacher'
-    id_field = 'jmm_teacher_id'
-    data = staticmethod(jmm_teacher_data)
-
-    def test_email_cannot_be_shared_with_student(self):
-        Students.objects.create(**jmm_student_data())
-        form = TeacherForm(data=self.data(jmm_email='STUDENT1@EXAMPLE.COM'))
-        self.assertFalse(form.is_valid())
-        self.assertIn('jmm_email', form.errors)
-
-    def test_database_enforces_unique_teacher_id_and_email(self):
-        Teachers.objects.create(**self.data())
-        for changes in ({'jmm_teacher_id': 't-sc-0001'}, {'jmm_email': 'TEACHER1@EXAMPLE.COM'}):
-            with self.subTest(changes=changes):
-                with self.assertRaises(IntegrityError), transaction.atomic():
-                    Teachers.objects.create(**self.data(2, **changes))
 
 
 class JMMDirectoryTests(TestCase):

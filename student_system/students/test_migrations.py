@@ -9,12 +9,15 @@ from django.db.migrations.recorder import MigrationRecorder
 from django.test import TransactionTestCase
 from django.test.utils import CaptureQueriesContext
 
-from .models import Course, StudentIDSequence, Students, TeacherIDSequence, Teachers
-from .tests import jmm_student_data, jmm_teacher_data
+from .models import Course, StudentIDSequence, Students
+from teachers.models import TeacherIDSequence, Teachers
+from .tests import jmm_student_data
+from teachers.test_helpers import jmm_teacher_data
 
 
 BASELINE = ('students', '0001_jmm_initial')
-CURRENT = ('students', '0003_restore_student_course')
+PREVIOUS = ('students', '0003_restore_student_course')
+CURRENT = ('students', '0004_order_record_columns')
 
 
 class JMMMigrationTests(TransactionTestCase):
@@ -25,20 +28,70 @@ class JMMMigrationTests(TransactionTestCase):
             return executor.loader.project_state([target]).apps
 
     def tearDown(self):
-        MigrationExecutor(connection).migrate([CURRENT])
+        executor = MigrationExecutor(connection)
+        executor.migrate(executor.loader.graph.leaf_nodes())
         super().tearDown()
 
     def assert_record_columns(self):
         expected = {
             'students': ['id', 'jmm_student__id', 'jmm_first_name', 'jmm_middle_name',
-                         'jmm_last_name', 'jmm_age', 'jmm_email', 'jmm_course', 'jmm_year_level', 'jmm_address'],
-            'teachers': ['id', 'teacher_id', 'jmm_first_name', 'jmm_middle_name',
+                         'jmm_last_name', 'jmm_age', 'jmm_email', 'jmm_year_level', 'jmm_course', 'jmm_address'],
+            'teachers': ['id', 'jmm_teacher_id', 'jmm_first_name', 'jmm_middle_name',
                          'jmm_last_name', 'jmm_age', 'jmm_email', 'jmm_department', 'jmm_address'],
         }
         with connection.cursor() as cursor:
             for table, columns in expected.items():
                 actual = connection.introspection.get_table_description(cursor, table)
-                self.assertEqual({field.name for field in actual}, set(columns))
+                self.assertEqual([field.name for field in actual], columns)
+
+    def test_reordering_preserves_tables_rows_constraints_indexes_and_defaults(self):
+        apps = self.migrate(PREVIOUS)
+        student = apps.get_model('students', 'Students').objects.create(**jmm_student_data())
+        teacher = apps.get_model('students', 'Teachers').objects.create(**jmm_teacher_data())
+        before_student = {field.attname: getattr(student, field.attname) for field in student._meta.fields}
+        before_teacher = {field.attname: getattr(teacher, field.attname) for field in teacher._meta.fields}
+        with connection.cursor() as cursor:
+            cursor.execute("SELECT oid FROM pg_class WHERE oid IN ('students'::regclass, 'teachers'::regclass) ORDER BY oid")
+            table_oids = cursor.fetchall()
+            cursor.execute('CREATE INDEX jmm_test_student_names ON students (jmm_last_name, jmm_first_name)')
+            cursor.execute("COMMENT ON COLUMN students.jmm_address IS 'Preserved address comment'")
+            before_constraints = {table: connection.introspection.get_constraints(cursor, table)
+                                  for table in ('students', 'teachers')}
+        with CaptureQueriesContext(connection) as queries:
+            self.migrate(CURRENT)
+        self.assertFalse(any('CREATE TABLE' in query['sql'].upper() or 'DROP TABLE' in query['sql'].upper()
+                             for query in queries))
+        self.assert_record_columns()
+        for model, pk, original in ((Students, student.pk, before_student), (Teachers, teacher.pk, before_teacher)):
+            current = model.objects.get(pk=pk)
+            self.assertEqual({key: getattr(current, key) for key in original}, original)
+        with connection.cursor() as cursor:
+            cursor.execute("SELECT oid FROM pg_class WHERE oid IN ('students'::regclass, 'teachers'::regclass) ORDER BY oid")
+            self.assertEqual(cursor.fetchall(), table_oids)
+            for table, constraints in before_constraints.items():
+                after = connection.introspection.get_constraints(cursor, table)
+                for name, constraint in constraints.items():
+                    expected_columns = ['jmm_teacher_id' if col == 'teacher_id' else col
+                                        for col in constraint['columns']]
+                    self.assertIn(name, after)
+                    self.assertEqual(after[name]['columns'], expected_columns)
+                    for key in ('primary_key', 'unique', 'check', 'index'):
+                        self.assertEqual(after[name][key], constraint[key])
+            cursor.execute("SELECT col_description('students'::regclass, attnum) FROM pg_attribute "
+                           "WHERE attrelid='students'::regclass AND attname='jmm_address'")
+            self.assertEqual(cursor.fetchone()[0], 'Preserved address comment')
+            cursor.execute('DROP INDEX jmm_test_student_names')
+        data = jmm_student_data(2)
+        data.pop('jmm_course')
+        inserted = apps.get_model('students', 'Students').objects.create(**data)
+        self.assertEqual(Students.objects.get(pk=inserted.pk).jmm_course, '')
+
+    def test_id_rename_can_be_reversed_and_reapplied(self):
+        self.migrate(PREVIOUS)
+        with connection.cursor() as cursor:
+            self.assertIn('teacher_id', [f.name for f in connection.introspection.get_table_description(cursor, 'teachers')])
+        self.migrate(CURRENT)
+        self.assert_record_columns()
 
     def test_fresh_database_has_requested_columns_courses_and_working_ids(self):
         self.migrate(('students', None))
@@ -102,7 +155,7 @@ class JMMMigrationTests(TransactionTestCase):
         recorder.record_unapplied(*BASELINE)
         executor = MigrationExecutor(connection)
         self.assertEqual([migration.name for migration, backwards in executor.migration_plan([CURRENT])],
-                         ['0002_simplify_record_columns', CURRENT[1]])
+                         ['0002_simplify_record_columns', PREVIOUS[1], CURRENT[1]])
         with CaptureQueriesContext(connection) as queries:
             executor.migrate([CURRENT])
         self.assertFalse(any('CREATE TABLE' in query['sql'].upper() for query in queries))
