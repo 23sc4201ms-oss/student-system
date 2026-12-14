@@ -30,7 +30,7 @@ class Migration(migrations.Migration):
     initial = True
 
     dependencies = [
-        ('students', '0005_move_teachers_to_own_app'),
+        ('students', '0005_teacher_courses'),
         ('contenttypes', '0002_remove_content_type_name'),
     ]
 

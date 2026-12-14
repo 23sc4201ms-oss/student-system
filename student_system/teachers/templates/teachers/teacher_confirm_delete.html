@@ -1,1 +1,35 @@
-{% extends 'students/record_confirm_delete.html' %}
+{% extends 'students/base.html' %}
+{% block extra_styles %}
+<style>
+.delete-panel { max-width: 570px; margin: 22px auto; padding: 36px; text-align: center; }
+.delete-symbol { display: inline-flex; padding: 18px; border-radius: 50%; color: #b4424f; background: #fff0f1; margin-bottom: 23px; }
+.delete-symbol .icon { width: 28px; height: 28px; }
+.delete-panel h1 { font-size: 1.7rem; margin-bottom: 13px; }
+.delete-panel > p:not(.eyebrow) { color: var(--muted); font-size: .94rem; }
+.delete-panel .eyebrow { color: #b4424f; }
+.delete-record { display: grid; gap: 4px; border: 1px solid var(--line); background: #fafcfd; border-radius: 9px; padding: 20px; margin: 24px 0 8px; overflow-wrap: anywhere; }
+.delete-record span { color: var(--muted); font-size: .9rem; }
+.delete-panel .form-actions { justify-content: center; }
+@media (max-width: 700px) {
+  .delete-panel { padding: 28px 22px; }
+}
+</style>
+{% endblock %}
+{% block title %}Delete teacher | JMM Campus{% endblock %}
+{% block content %}
+<a class="back-link" href="{% url 'teacher_list' %}">Back to teacher records</a>
+<section class="panel delete-panel" aria-labelledby="delete-heading">
+    <div class="delete-symbol"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-delete"></use></svg></div>
+    <p class="eyebrow">CONFIRM DELETION</p>
+    <h1 id="delete-heading">Delete this teacher?</h1>
+    <p>You are about to permanently remove this record. This action cannot be undone.</p>
+    <div class="delete-record"><strong>{{ record.jmm_full_name }}</strong><span>{{ record.jmm_teacher_id }}</span><span>{{ record.jmm_email }}</span></div>
+    <form method="post" novalidate data-record-form>
+        {% csrf_token %}
+        <div class="form-actions">
+            <a href="{% url 'teacher_list' %}" class="btn btn-secondary">Cancel, keep record</a>
+            <button type="submit" class="btn btn-danger"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-delete"></use></svg> Confirm delete</button>
+        </div>
+    </form>
+</section>
+{% endblock %}

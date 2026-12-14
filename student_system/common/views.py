@@ -29,7 +29,7 @@ def jmm_record_form(request, jmm_model, jmm_form_class, jmm_kind, pk=None, *, te
             jmm_id = jmm_saved.jmm_student_id if jmm_kind == 'student' else jmm_saved.jmm_teacher_id
             messages.success(request, f'{jmm_kind.title()} record {jmm_id} {"updated" if jmm_record else "created"} successfully.')
             return redirect(f'{jmm_kind}_list')
-    return render(request, template_name or f'{jmm_kind}_form.html', {
+    return render(request, template_name or 'student_form.html', {
         'section': f'{jmm_kind}s', 'kind': jmm_kind, 'form': jmm_form,
         'title': f'{"Edit" if jmm_record else "Add"} {jmm_kind}',
         'record': jmm_record, 'list_url': f'{jmm_kind}_list',
@@ -38,12 +38,14 @@ def jmm_record_form(request, jmm_model, jmm_form_class, jmm_kind, pk=None, *, te
     })
 
 
-def jmm_record_delete(request, jmm_model, jmm_kind, pk, *, template_name=None):
+def jmm_record_delete(request, jmm_model, jmm_kind, pk, *, template_name=None, form_class=None):
     jmm_record = get_object_or_404(jmm_model, pk=pk)
-    if request.method == 'POST':
+    jmm_form = form_class(request.POST if request.method == 'POST' else None) if form_class else None
+    if request.method == 'POST' and (jmm_form is None or jmm_form.is_valid()):
         jmm_record.delete()
         messages.success(request, f'{jmm_kind.title()} record deleted successfully.')
         return redirect(f'{jmm_kind}_list')
-    return render(request, template_name or f'{jmm_kind}_confirm_delete.html', {
+    return render(request, template_name or 'student_confirm_delete.html', {
         'section': f'{jmm_kind}s', 'kind': jmm_kind, 'record': jmm_record, 'list_url': f'{jmm_kind}_list',
+        'form': jmm_form,
     })

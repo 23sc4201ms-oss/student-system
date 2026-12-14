@@ -1,1 +1,178 @@
-{% extends 'students/record_list.html' %}
+{% extends 'students/base.html' %}
+{% load crispy_forms_tags %}
+{% block extra_styles %}
+<style>
+.heading-inline { display: flex; align-items: center; gap: 11px; }
+.form-select { appearance: none; padding-right: 33px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23576b77' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; background-size: 14px; }
+.table-responsive { width: 100%; overflow-x: auto; }
+.records-table th:first-child, .records-table td:first-child { padding-left: 25px; }
+.records-table th:last-child, .records-table td:last-child { padding-right: 25px; }
+.records-table tbody tr:last-child td { border-bottom: 0; }
+.avatar-teal { background: #e1efe9; color: #2c7057; }
+.avatar-purple { background: #efebf8; color: #7a629b; }
+.course-tag { display: inline-block; background: #eef4f9; color: #4a6c85; font-size: .78rem; font-weight: 600; border-radius: 5px; padding: 4px 8px; white-space: nowrap; }
+.edit-button:hover { color: #335a7a; background: #edf4fb; border-color: #dce8f2; }
+.delete-button:hover { color: #a52e3c; background: #fff0f1; border-color: #f3d7db; }
+.record-form .mb-3 { margin-bottom: 17px !important; }
+.record-form .form-control, .record-form .form-select { min-height: 46px; font-size: .94rem; }
+.record-form .form-label { margin-bottom: 9px; }
+.asteriskField { color: #b54d59; padding-left: 3px; }
+.invalid-feedback { display: block; margin-top: 6px; color: #ad303c; font-size: .85rem; }
+.is-invalid { border-color: #c46470; background-image: none; }
+.alert-danger { border: 1px solid #edc6cb; background: #fff0f1; color: #a22f3b; padding: 14px; border-radius: 7px; }
+.alert-danger ul { margin: 0; }
+.form-control[rows] { resize: vertical; }
+@media (max-width: 700px) {
+  .records-table { min-width: 820px; }
+  .record-form { padding: 21px; }
+}
+.btn-secondary, .btn-filter { background: #fff; border-color: #d2dbe2; color: #3c505e; }
+.btn-secondary:hover, .btn-filter:hover { background: #e9f1f7; border-color: #a3b6c4; color: var(--teal-dark); }
+.person-avatar { display: grid; place-items: center; flex-shrink: 0; font-weight: 650; width: 35px; height: 35px; border-radius: 7px; font-size: .8rem; }
+.avatar-teal, .avatar-purple { background: #e9f1f7; color: #4a6274; }
+.avatar-blue { background: #edf1f4; color: #586d7b; }
+.avatar-amber { background: #f4f1e8; color: #867247; }
+.year-tag, .course-tag { background: #e9f1f7; color: #4c6678; border-radius: 4px; font-size: .69rem; font-weight: 500; }
+.year-tag { display: inline-block; color: #627682; font-size: .83rem; white-space: nowrap; }
+.empty-state { text-align: center; padding: 37px 18px; color: var(--muted); }
+.empty-state h3 { color: #394b58; font-size: .95rem; font-weight: 550; margin: 0 0 7px; }
+.empty-state p { color: #557286; font-size: .8rem; margin-bottom: 18px; }
+.empty-icon { padding: 17px; margin-bottom: 18px; display: grid; place-items: center; width: 37px; height: 37px; margin: 0 auto 14px; border-radius: 8px; background: #ecf3f8; color: #7390a5; }
+.empty-icon .icon { width: 21px; height: 21px; }
+.count-pill { display: inline-block; background: #e7f0f6; color: #4d6779; font-size: .7rem; font-weight: 550; padding: 3px 8px; border-radius: 5px; }
+label, .form-label { display: block; margin-bottom: 7px; color: #425867; font-size: .8rem; font-weight: 550; }
+.form-control, .form-select { display: block; width: 100%; padding: 9px 12px; background-color: white; line-height: 1.6; font-size: .83rem; min-height: 42px; border: 1px solid #d6dee4; border-radius: 6px; color: var(--ink); }
+.form-control::placeholder { opacity: 1; color: #7e99ad; }
+.form-control:focus, .form-select:focus { outline: none; border-color: #839daf; box-shadow: 0 0 0 3px #24634c10; }
+.records-table { width: 100%; border-collapse: collapse; text-align: left; font-size: .875rem; min-width: 840px; }
+.catalog-panel .records-table { min-width: 0; table-layout: fixed; }
+.catalog-panel .records-table th:first-child { width: 27%; }
+.catalog-panel .records-table td { white-space: normal; overflow-wrap: anywhere; }
+.records-table th { border-block: 1px solid var(--line); padding: 14px 16px; font-weight: 650; white-space: nowrap; background: #f3f8fb; color: #546f83; font-size: .66rem; letter-spacing: .6px; padding-block: 14px; border-color: var(--line); }
+.records-table td { padding: 17px 16px; border-bottom: 1px solid #eef2f4; vertical-align: middle; font-size: .82rem; padding-block: 17px; border-color: #e4eef5; color: #445b6b; }
+.records-table tbody tr:hover { background: #f8fafc; }
+.view-button { color: #536f83; }
+.edit-button { color: #5c7788; }
+.delete-button { color: #a36a70; }
+.record-form { padding: 26px; }
+.form-text { display: block; margin-top: 6px; line-height: 1.5; color: #63849c; font-size: .73rem; }
+@media (max-width: 650px) {
+  .record-form { padding: 21px; }
+  .year-tag { max-width: 110px; overflow: hidden; text-overflow: ellipsis; }
+}
+
+.directory-tabs { display: flex; gap: 25px; margin: 4px 0 24px; border-bottom: 1px solid #dbe5e9; }
+.directory-tabs a { position: relative; display: flex; align-items: center; gap: 9px; padding: 9px 3px 14px; color: var(--muted); font-size: .94rem; font-weight: 550; }
+.directory-tabs a.selected { color: var(--teal); font-weight: 650; }
+.directory-tabs a.selected::after { content: ''; position: absolute; inset: auto 0 -1px; height: 3px; background: var(--teal); border-radius: 3px 3px 0 0; }
+.directory-panel .panel-heading { padding-bottom: 19px; }
+.filter-form { display: grid; grid-template-columns: minmax(210px, 1.9fr) minmax(130px, 1fr) minmax(135px, 1fr) auto; align-items: end; gap: 14px; padding: 2px 25px 25px; }
+.search-input { position: relative; }
+.search-input .icon { position: absolute; left: 12px; top: 12px; width: 18px; height: 18px; color: #7b8e98; pointer-events: none; }
+.search-input input { padding-left: 38px; }
+.filter-actions { display: flex; align-items: center; gap: 14px; }
+.filter-form .mb-3 { margin-bottom: 0 !important; }
+.reset-link { font-size: .875rem; color: #647983; }
+.filter-summary { display: flex; flex-wrap: wrap; gap: 10px; padding: 12px 25px; border-top: 1px solid var(--line); background: #f4f9f7; color: #46675b; font-size: .875rem; }
+.filter-summary a { margin-left: auto; font-weight: 600; }
+.record-id { font-variant-numeric: tabular-nums; font-weight: 600; color: #4e6572; white-space: nowrap; }
+.person-cell { display: flex; align-items: center; gap: 11px; min-width: 155px; }
+.person-name { color: #203b49; font-weight: 600; }
+.person-name:hover { color: var(--teal); text-decoration: underline; }
+.email-cell a { color: #627580; overflow-wrap: anywhere; }
+.email-cell a:hover { color: var(--teal); }
+.actions-column { text-align: center; }
+.row-actions { display: flex; justify-content: center; gap: 5px; }
+.directory-note { display: flex; align-items: center; gap: 8px; margin: 19px 2px 0; color: #667c87; font-size: .82rem; }
+.directory-note .icon { width: 16px; height: 16px; }
+@media (max-width: 1200px) {
+  .filter-form { grid-template-columns: minmax(210px, 2fr) 1fr 1fr; }
+  .filter-actions { grid-column: 1 / -1; justify-content: flex-end; }
+}
+@media (max-width: 700px) {
+  .filter-form { grid-template-columns: 1fr 1fr; padding-inline: 20px; }
+  .search-field { grid-column: 1 / -1; }
+  .filter-actions { justify-content: flex-start; }
+  .directory-note { align-items: flex-start; line-height: 1.6; }
+  .directory-note .icon { margin-top: 3px; }
+}
+.directory-tabs { margin: 0 0 22px; gap: 26px; border-color: var(--line); }
+.directory-tabs a { font-size: .85rem; padding: 9px 2px 13px; }
+.directory-tabs a.selected { color: var(--teal); }
+.directory-tabs a.selected::after { height: 2px; background: var(--teal); }
+.directory-panel .panel-heading { padding: 21px 24px; border-bottom: 0; }
+.filter-form { gap: 13px; padding: 0 24px 24px; grid-template-columns: minmax(180px, 2fr) 1fr 1fr auto; }
+.filter-form.teacher-filters { grid-template-columns: minmax(220px, 2fr) 1fr auto; }
+.filter-actions { grid-column: auto; }
+.search-input .icon { color: #718fa5; }
+.reset-link { font-size: .76rem; color: #5b798f; }
+.filter-summary { font-size: .8rem; background: #ecf3f8; border-color: #dfe6eb; color: #4e687a; }
+.person-name { color: #30424e; font-size: .83rem; font-weight: 550; }
+.record-id { color: #536e82; font-size: .76rem; font-weight: 500; }
+.email-cell a { color: #557286; font-size: .78rem; }
+.directory-note { margin-top: 17px; color: #65869d; font-size: .77rem; }
+.directory-note .icon { color: #7995a9; }
+@media (max-width: 1000px) {
+  .filter-form { grid-template-columns: minmax(170px, 2fr) 1fr 1fr; }
+  .filter-actions { grid-column: 1 / -1; justify-content: flex-end; }
+  .filter-form.teacher-filters { grid-template-columns: minmax(170px, 2fr) 1fr auto; }
+  .teacher-filters .filter-actions { grid-column: auto; }
+}
+@media (max-width: 650px) {
+  .filter-form, .filter-form.teacher-filters { grid-template-columns: 1fr; padding-inline: 20px; gap: 13px; }
+  .search-field, .filter-actions, .teacher-filters .filter-actions { grid-column: auto; }
+  .filter-actions { justify-content: flex-start; }
+  .directory-tabs { margin-bottom: 20px; }
+  .directory-panel .panel-heading { padding-inline: 20px; }
+}
+</style>
+{% endblock %}
+{% block title %}{{ kind|title }} records | JMM Campus{% endblock %}
+{% block page_heading %}
+<div class="page-heading">
+    <div><p class="eyebrow">CAMPUS RECORDS</p><h1>{{ kind|title }} records</h1><p class="page-description">Search and manage {{ kind }} details.</p></div>
+    <a class="btn btn-primary" href="{% url create_url %}"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-plus"></use></svg> Add {{ kind }}</a>
+</div>
+<div class="directory-tabs" aria-label="Record directories">
+    <a href="{% url 'student_list' %}"{% if kind == 'student' %} class="selected" aria-current="page"{% endif %}><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-students"></use></svg> Students</a>
+    <a href="{% url 'teacher_list' %}"{% if kind == 'teacher' %} class="selected" aria-current="page"{% endif %}><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-teachers"></use></svg> Teachers</a>
+</div>
+{% endblock %}
+{% block content %}
+    <div class="panel-heading"><div class="heading-inline"><h2>All {{ kind }}s</h2><span class="count-pill">{{ total_count }} total</span></div><span class="muted small-copy">10 records per page</span></div>
+    <form method="get" class="filter-form{% if kind == 'teacher' %} teacher-filters{% endif %}">
+        {% if kind == 'student' %}
+        {{ filter_form|crispy }}
+        {% else %}
+        <div class="search-field"><label for="record-search">Search</label><div class="search-input"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-search"></use></svg><input class="form-control" type="search" name="q" id="record-search" value="{{ q }}" placeholder="Search by ID, name, or email"></div></div>
+        <div><label for="department-filter">Department</label><select class="form-select" id="department-filter" name="department"><option value="">All departments</option>{% for department in department_options %}<option value="{{ department }}"{% if selected_department == department %} selected{% endif %}>{{ department }}</option>{% endfor %}</select></div>
+        {% endif %}
+        <div class="filter-actions"><button class="btn btn-filter" type="submit"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-filter"></use></svg> Filter</button><a class="reset-link" href="{% url list_url %}">Reset</a></div>
+    </form>
+    {% if q or selected_course or selected_year or selected_department %}<div class="filter-summary" role="status">{{ page_obj.paginator.count }} matching {{ kind }} record{{ page_obj.paginator.count|pluralize }}{% if q %} for &ldquo;{{ q }}&rdquo;{% endif %} <a href="{% url list_url %}">Clear filters</a></div>{% endif %}
+    <div class="table-responsive" role="region" aria-label="{{ kind|title }} records table" tabindex="0">
+        <table class="records-table">
+            <thead><tr><th scope="col">{% if kind == 'student' %}Student ID{% else %}Teacher ID{% endif %}</th><th scope="col">Full Name</th><th scope="col">Age</th><th scope="col">Email</th>{% if kind == 'student' %}<th scope="col">Course</th>{% endif %}<th scope="col">{% if kind == 'student' %}Year Level{% else %}Department{% endif %}</th><th scope="col">Address</th><th scope="col" class="actions-column">Actions</th></tr></thead>
+            <tbody>{% for record in page_obj %}
+                <tr>
+                    <td class="record-id">{% if kind == 'student' %}{{ record.jmm_student_id }}{% else %}{{ record.jmm_teacher_id }}{% endif %}</td>
+                    <td><div class="person-cell"><span class="person-avatar avatar-{% cycle 'teal' 'blue' 'purple' 'amber' %}" aria-hidden="true">{{ record.jmm_full_name|first|upper }}</span><a class="person-name" href="{% if kind == 'student' %}{% url 'student_detail' record.pk %}{% else %}{% url 'teacher_detail' record.pk %}{% endif %}">{{ record.jmm_full_name }}</a></div></td>
+                    <td>{{ record.jmm_age|default_if_none:'-' }}</td>
+                    <td class="email-cell"><a href="mailto:{{ record.jmm_email }}">{{ record.jmm_email }}</a></td>
+                    {% if kind == 'student' %}<td><span class="course-tag">{{ record.jmm_course|default:'Not assigned' }}</span></td>{% endif %}
+                    <td>{% if kind == 'student' %}<span class="year-tag">{{ record.get_jmm_year_level_display }}</span>{% else %}{{ record.jmm_department }}{% endif %}</td>
+                    <td>{{ record.jmm_address|default:'-'|truncatechars:60 }}</td>
+                    <td><div class="row-actions">
+                        <a class="icon-button view-button" href="{% if kind == 'student' %}{% url 'student_detail' record.pk %}{% else %}{% url 'teacher_detail' record.pk %}{% endif %}" aria-label="View {{ record.jmm_full_name }}" title="View record"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-eye"></use></svg></a>
+                        <a class="icon-button edit-button" href="{% if kind == 'student' %}{% url 'student_update' record.pk %}{% else %}{% url 'teacher_update' record.pk %}{% endif %}" aria-label="Edit {{ record.jmm_full_name }}" title="Edit record"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-edit"></use></svg></a>
+                        {% if can_manage_catalogs %}<a class="icon-button delete-button" href="{% if kind == 'student' %}{% url 'student_delete' record.pk %}{% else %}{% url 'teacher_delete' record.pk %}{% endif %}" aria-label="Delete {{ record.jmm_full_name }}" title="Delete record"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-delete"></use></svg></a>{% endif %}
+                    </div></td>
+                </tr>
+            {% empty %}<tr><td colspan="{% if kind == 'student' %}8{% else %}7{% endif %}"><div class="empty-state"><span class="empty-icon"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-{{ section|default:'info' }}"></use></svg></span><h3>No {{ kind }} records found.</h3><p>{% if total_count %}Try a different search or clear your filters.{% else %}Add your first {{ kind }} to start the directory.{% endif %}</p><a class="btn btn-secondary" href="{% if total_count %}{% url list_url %}{% else %}{% url create_url %}{% endif %}">{% if total_count %}Clear filters{% else %}Add {{ kind }}{% endif %}</a></div></td></tr>{% endfor %}</tbody>
+        </table>
+    </div>
+
+{% endblock %}
+{% block content_footer %}
+<p class="directory-note"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-info"></use></svg> Select a name to view the full record.</p>
+{% endblock %}

@@ -17,7 +17,7 @@ The Python student field `jmm_student_id` maps to database column `jmm_student__
 
 ## Run locally
 
-Teacher models, forms, views, URL routes, admin registration, templates, tests, and the `seed_teachers` command live in `student_system/teachers`, registered as `teachers.apps.TeachersConfig`. Shared record validation and view helpers live in `student_system/common`. Teacher URLs remain under `/students/teachers/`. The teacher app's initial migration and `students/0005_move_teachers_to_own_app` transfer model ownership without recreating the existing `teachers` or `teacher_id_sequences` tables; existing content type IDs and permission assignments are preserved. Apply both with the normal `migrate` command.
+Teacher models, forms, views, URL routes, admin registration, templates, tests, and the `seed_teachers` command live in `student_system/teachers`, registered as `teachers.apps.TeachersConfig`. Shared record validation and view helpers live in `student_system/common`. Teacher URLs remain under `/students/teachers/`. The teacher app's initial migration and `students/0005_teacher_courses` transfer model ownership without recreating the existing `teachers` or `teacher_id_sequences` tables; existing content type IDs and permission assignments are preserved. Apply both with the normal `migrate` command.
 
 Use Python 3.13 or 3.14 and PostgreSQL. Create a PostgreSQL database named `jmm_db`, copy `.env.example` to `.env`, set your PostgreSQL credentials, and generate a unique `DJANGO_SECRET_KEY`.
 

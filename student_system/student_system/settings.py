@@ -115,7 +115,7 @@ if JMM_DATABASE_URL:
         JMM_DATABASE_URL, conn_max_age=0 if os.environ.get('VERCEL') else 60,
         conn_health_checks=True,
     )
-    # Neon pooled connections use transaction pooling.
+    # Neon 
     JMM_DATABASE_CONFIG['DISABLE_SERVER_SIDE_CURSORS'] = True
     if JMM_DATABASE_CONFIG['ENGINE'] != 'django.db.backends.postgresql':
         raise ImproperlyConfigured('DATABASE_URL must use PostgreSQL.')
@@ -130,7 +130,7 @@ elif DEBUG:
         'ENGINE': 'django.db.backends.postgresql',
         'NAME': 'jmm_db',
         'USER': os.environ.get('DB_USER', 'postgres'),
-        'PASSWORD': os.environ.get('DB_PASSWORD', ''),
+        'PASSWORD': os.environ.get('admin123'),
         'HOST': os.environ.get('DB_HOST', 'localhost'),
         'PORT': os.environ.get('DB_PORT', '5432'),
     }}

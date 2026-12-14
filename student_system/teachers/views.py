@@ -17,7 +17,7 @@ def teacher_list(request):
     if jmm_department:
         jmm_records = jmm_records.filter(jmm_department__iexact=jmm_department)
     jmm_page = Paginator(jmm_records, 10).get_page(request.GET.get('page'))
-    return render(request, 'teachers/teacher_list.html', {
+    return render(request, 'student_list.html', {
         'section': 'teachers', 'kind': 'teacher', 'page_obj': jmm_page,
         'q': jmm_query, 'selected_department': jmm_department,
         'department_options': Teachers.objects.order_by('jmm_department').values_list('jmm_department', flat=True).distinct(),
@@ -43,7 +43,7 @@ def teacher_delete(request, pk):
 @require_safe
 def teacher_detail(request, pk):
     jmm_record = get_object_or_404(Teachers, pk=pk)
-    return render(request, 'teachers/teacher_detail.html', {
+    return render(request, 'students/record_detail.html', {
         'section': 'teachers',
         'kind': 'teacher', 'record': jmm_record, 'can_edit_record': True,
         'list_url': 'teacher_list', 'update_url': 'teacher_update', 'delete_url': 'teacher_delete',

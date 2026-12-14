@@ -1,28 +1,87 @@
 {% extends 'students/base.html' %}
+{% block extra_styles %}
+<style>
+.avatar-teal { background: #e1efe9; color: #2c7057; }
+.avatar-purple { background: #efebf8; color: #7a629b; }
+.course-tag { display: inline-block; background: #eef4f9; color: #4a6c85; font-size: .78rem; font-weight: 600; border-radius: 5px; padding: 4px 8px; white-space: nowrap; }
+.heading-actions { display: flex; align-items: center; gap: 9px; flex-shrink: 0; }
+.panel-subtitle { margin: 5px 0 0; margin-top: 4px; font-size: .75rem; color: #557185; }
+.person-avatar { display: grid; place-items: center; flex-shrink: 0; font-weight: 650; width: 35px; height: 35px; border-radius: 7px; font-size: .8rem; }
+.avatar-teal, .avatar-purple { background: #e9f1f7; color: #4a6274; }
+.avatar-blue { background: #edf1f4; color: #586d7b; }
+.avatar-amber { background: #f4f1e8; color: #867247; }
+.year-tag, .course-tag { background: #e9f1f7; color: #4c6678; border-radius: 4px; font-size: .69rem; font-weight: 500; }
+.year-tag { display: inline-block; color: #627682; font-size: .83rem; white-space: nowrap; }
+.empty-state { text-align: center; padding: 37px 18px; color: var(--muted); }
+.empty-state h3 { color: #394b58; font-size: .95rem; font-weight: 550; margin: 0 0 7px; }
+.empty-state p { color: #557286; font-size: .8rem; margin-bottom: 18px; }
+.empty-icon { padding: 17px; margin-bottom: 18px; display: grid; place-items: center; width: 37px; height: 37px; margin: 0 auto 14px; border-radius: 8px; background: #ecf3f8; color: #7390a5; }
+.empty-icon .icon { width: 21px; height: 21px; }
+@media (max-width: 650px) {
+  .heading-actions { width: 100%; flex-wrap: wrap; }
+  .heading-actions .btn { flex: 1; }
+  .year-tag { max-width: 110px; overflow: hidden; text-overflow: ellipsis; }
+}
+
+/* Home page styles live with the home markup. */
+.recent-list { padding: 0 25px 7px; }
+.recent-record { display: flex; align-items: center; gap: 12px; padding: 15px 0; border-top: 1px solid #eef2f4; color: var(--ink); }
+.recent-record strong { display: block; font-size: .9rem; font-weight: 600; }
+.recent-record div > span { display: block; color: var(--muted); font-size: .78rem; margin-top: 2px; }
+.recent-record > .year-tag { margin-left: auto; }
+.overview-summary { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-bottom: 26px; border: 1px solid var(--line); border-radius: var(--radius); background: #fff; overflow: hidden; }
+.summary-item { display: flex; align-items: center; gap: 16px; padding: 23px 25px; border-right: 1px solid var(--line); color: var(--ink); }
+.summary-item:last-child { border-right: 0; }
+.summary-item:hover { background: #f8fbfd; color: var(--ink); }
+.summary-symbol { display: grid; place-items: center; width: 41px; height: 41px; border-radius: 8px; background: #ebf3f8; color: #4e6779; }
+.summary-symbol .icon { width: 21px; height: 21px; }
+.summary-item > div > span { display: block; color: var(--muted); font-size: .8rem; }
+.summary-item strong { display: block; font-size: 1.9rem; line-height: 1.35; font-weight: 650; color: #25323b; }
+.summary-arrow { margin-left: auto; align-self: flex-start; color: #7794a8; font-size: 1rem; }
+.overview-directories { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; align-items: stretch; }
+.recent-list { padding: 0 23px; }
+.recent-record { gap: 12px; padding: 17px 0; border-color: #e4eef6; }
+.recent-record > div { min-width: 0; }
+.recent-record strong { color: #2d3c46; font-size: .86rem; font-weight: 550; }
+.recent-record > div > span { display: block; color: var(--muted); font-size: .72rem; margin-top: 3px; }
+.overview-panel .empty-state { min-height: 243px; }
+@media (max-width: 820px) {
+  .overview-directories { gap: 18px; }
+  .summary-item { gap: 11px; padding: 21px 18px; }
+  .summary-symbol { width: 33px; height: 35px; }.summary-symbol .icon { width: 18px; height: 18px; }
+  .summary-arrow { display: none; }
+}
+@media (max-width: 650px) {
+  .overview-summary { margin-bottom: 20px; }.summary-item { flex-direction: column; align-items: flex-start; gap: 9px; padding: 17px 15px; }.summary-symbol { display: none; }.summary-item strong { font-size: 1.65rem; }.summary-item > div > span { font-size: .75rem; }
+  .overview-directories { grid-template-columns: 1fr; gap: 20px; }.recent-list { padding-inline: 20px; }
+  .overview-panel .empty-state { min-height: 220px; }
+}
+</style>
+{% endblock %}
 {% block title %}Overview | JMM Campus{% endblock %}
 {% block content %}
 <div class="page-heading">
     <div><p class="eyebrow">CAMPUS RECORDS </p><h1>Overview</h1><p class="page-description">Manage your students, teachers, and courses.</p></div>
-    <div class="heading-actions"><a class="btn btn-secondary" href="{% url 'teacher_create' %}">{% include 'students/icon.html' with name='plus' %} Add teacher</a><a class="btn btn-primary" href="{% url 'student_create' %}">{% include 'students/icon.html' with name='plus' %} Magdagdag ng student</a></div>
+    <div class="heading-actions"><a class="btn btn-secondary" href="{% url 'teacher_create' %}"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-plus"></use></svg> Add teacher</a><a class="btn btn-primary" href="{% url 'student_create' %}"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-plus"></use></svg> Magdagdag ng student</a></div>
 </div>
 <section class="overview-summary" aria-label="Record totals">
-    <a class="summary-item" href="{% url 'student_list' %}"><span class="summary-symbol">{% include 'students/icon.html' with name='students' %}</span><div><span>Students</span><strong>{{ student_count }}</strong></div><span class="summary-arrow" aria-hidden="true">&nearr;</span></a>
-    <a class="summary-item" href="{% url 'teacher_list' %}"><span class="summary-symbol">{% include 'students/icon.html' with name='teachers' %}</span><div><span>Teachers</span><strong>{{ teacher_count }}</strong></div><span class="summary-arrow" aria-hidden="true">&nearr;</span></a>
-    <a class="summary-item" href="{% url 'course_list' %}"><span class="summary-symbol">{% include 'students/icon.html' with name='book' %}</span><div><span>Courses</span><strong>{{ course_count }}</strong></div><span class="summary-arrow" aria-hidden="true">&nearr;</span></a>
+    <a class="summary-item" href="{% url 'student_list' %}"><span class="summary-symbol"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-students"></use></svg></span><div><span>Students</span><strong>{{ student_count }}</strong></div><span class="summary-arrow" aria-hidden="true">&nearr;</span></a>
+    <a class="summary-item" href="{% url 'teacher_list' %}"><span class="summary-symbol"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-teachers"></use></svg></span><div><span>Teachers</span><strong>{{ teacher_count }}</strong></div><span class="summary-arrow" aria-hidden="true">&nearr;</span></a>
+    <a class="summary-item" href="{% url 'course_list' %}"><span class="summary-symbol"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-book"></use></svg></span><div><span>Courses</span><strong>{{ course_count }}</strong></div><span class="summary-arrow" aria-hidden="true">&nearr;</span></a>
 </section>
 <div class="overview-directories">
     <section class="panel overview-panel" aria-labelledby="recent-students-heading">
         <div class="panel-heading"><div><h2 id="recent-students-heading">Recent students</h2><p class="panel-subtitle">The latest student records</p></div><a class="subtle-link" href="{% url 'student_list' %}">View all &rarr;</a></div>
         <div class="recent-list">
             {% for record in recent_students %}<a class="recent-record" href="{% url 'student_detail' record.pk %}"><span class="person-avatar avatar-teal" aria-hidden="true">{{ record.jmm_full_name|first|upper }}</span><div><strong>{{ record.jmm_full_name }}</strong><span>{{ record.jmm_student_id }} &middot; {{ record.jmm_course|default:'Not assigned' }}</span></div><span class="year-tag">{{ record.get_jmm_year_level_display }}</span></a>
-            {% empty %}<div class="empty-state"><span class="empty-icon">{% include 'students/icon.html' with name='students' %}</span><h3>No students yet</h3><p>Add your first student to start the directory.</p><a class="btn btn-secondary" href="{% url 'student_create' %}">Add student</a></div>{% endfor %}
+            {% empty %}<div class="empty-state"><span class="empty-icon"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-students"></use></svg></span><h3>No students yet</h3><p>Add your first student to start the directory.</p><a class="btn btn-secondary" href="{% url 'student_create' %}">Add student</a></div>{% endfor %}
         </div>
     </section>
     <section class="panel overview-panel" aria-labelledby="recent-teachers-heading">
         <div class="panel-heading"><div><h2 id="recent-teachers-heading">Recent teachers</h2><p class="panel-subtitle">The latest teacher records</p></div><a class="subtle-link" href="{% url 'teacher_list' %}">View all &rarr;</a></div>
         <div class="recent-list">
             {% for record in recent_teachers %}<a class="recent-record" href="{% url 'teacher_detail' record.pk %}"><span class="person-avatar avatar-blue" aria-hidden="true">{{ record.jmm_full_name|first|upper }}</span><div><strong>{{ record.jmm_full_name }}</strong><span>{{ record.jmm_teacher_id }}</span></div><span class="year-tag">{{ record.jmm_department|truncatechars:26 }}</span></a>
-            {% empty %}<div class="empty-state"><span class="empty-icon">{% include 'students/icon.html' with name='teachers' %}</span><h3>No teachers yet</h3><p>Add your first teacher to start the directory.</p><a class="btn btn-secondary" href="{% url 'teacher_create' %}">Add teacher</a></div>{% endfor %}
+            {% empty %}<div class="empty-state"><span class="empty-icon"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-teachers"></use></svg></span><h3>No teachers yet</h3><p>Add your first teacher to start the directory.</p><a class="btn btn-secondary" href="{% url 'teacher_create' %}">Add teacher</a></div>{% endfor %}
         </div>
     </section>
 </div>

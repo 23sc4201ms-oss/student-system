@@ -1,8 +1,50 @@
 {% extends 'students/base.html' %}
+{% block extra_styles %}
+<style>
+.avatar-teal { background: #e1efe9; color: #2c7057; }
+.avatar-purple { background: #efebf8; color: #7a629b; }
+.course-tag { display: inline-block; background: #eef4f9; color: #4a6c85; font-size: .78rem; font-weight: 600; border-radius: 5px; padding: 4px 8px; white-space: nowrap; }
+.person-avatar { display: grid; place-items: center; flex-shrink: 0; font-weight: 650; width: 35px; height: 35px; border-radius: 7px; font-size: .8rem; }
+.avatar-teal, .avatar-purple { background: #e9f1f7; color: #4a6274; }
+.avatar-blue { background: #edf1f4; color: #586d7b; }
+.avatar-amber { background: #f4f1e8; color: #867247; }
+.year-tag, .course-tag { background: #e9f1f7; color: #4c6678; border-radius: 4px; font-size: .69rem; font-weight: 500; }
+.year-tag { display: inline-block; color: #627682; font-size: .83rem; white-space: nowrap; }
+@media (max-width: 650px) {
+  .year-tag { max-width: 110px; overflow: hidden; text-overflow: ellipsis; }
+}
+
+.profile-panel { max-width: 1000px; }
+.profile-header { display: flex; align-items: center; gap: 18px; padding: 28px; background: linear-gradient(110deg, #f1f8f4, #fff); border-bottom: 1px solid var(--line); }
+.large-avatar { width: 62px; height: 62px; border-radius: 18px; font-size: 1.5rem; }
+.profile-header h2 { font-size: 1.3rem; }
+.profile-header p { margin: 4px 0 0; color: var(--muted); font-size: .875rem; }
+.profile-header > .course-tag { margin-left: auto; }
+.profile-details { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; padding: 30px; margin: 0; }
+.profile-details dt { margin-bottom: 7px; color: var(--muted); font-size: .85rem; font-weight: 500; }
+.profile-details dd { margin: 0; font-weight: 550; overflow-wrap: anywhere; }
+.profile-footer { display: flex; align-items: center; justify-content: space-between; gap: 15px; border-top: 1px solid var(--line); padding: 20px 28px; font-size: .875rem; }
+@media (max-width: 700px) {
+  .profile-details { grid-template-columns: 1fr; gap: 23px; padding: 25px; }
+  .profile-header { gap: 13px; padding: 23px; flex-wrap: wrap; }
+}
+.profile-header { background: #f8fbfd; border-bottom: 1px solid var(--line); }
+.profile-header h2 { color: #2d3c47; }
+.profile-header p { color: #5a778c; }
+.large-avatar { width: 55px; height: 55px; border-radius: 10px; }
+.profile-details dt { color: #628299; font-size: .77rem; }
+.profile-details dd { color: #384b58; font-size: .9rem; }
+.profile-footer { background: #f8fbfd; border-color: var(--line); }
+@media (max-width: 650px) {
+  .profile-details { grid-template-columns: 1fr; }
+  .profile-header { padding: 23px; }
+}
+</style>
+{% endblock %}
 {% block title %}{{ record.jmm_full_name }} | JMM Campus{% endblock %}
 {% block content %}
 {% if section != 'profile' %}<a class="back-link" href="{% url list_url %}">Back to {{ kind }} records</a>{% endif %}
-<div class="page-heading"><div><p class="eyebrow">{{ kind|upper }} PROFILE</p><h1>{% if section == 'profile' %}My profile{% else %}Record details{% endif %}</h1><p class="page-description">View and manage this {{ kind }}'s information.</p></div>{% if can_edit_record %}<a class="btn btn-primary" href="{% url update_url record.pk %}">{% include 'students/icon.html' with name='edit' %} Edit record</a>{% endif %}</div>
+<div class="page-heading"><div><p class="eyebrow">{{ kind|upper }} PROFILE</p><h1>{% if section == 'profile' %}My profile{% else %}Record details{% endif %}</h1><p class="page-description">View and manage this {{ kind }}'s information.</p></div>{% if can_edit_record %}<a class="btn btn-primary" href="{% url update_url record.pk %}"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-edit"></use></svg> Edit record</a>{% endif %}</div>
 <section class="panel profile-panel"><div class="profile-header"><span class="person-avatar avatar-teal large-avatar" aria-hidden="true">{{ record.jmm_full_name|first|upper }}</span><div><h2>{{ record.jmm_full_name }}</h2><p>{% if kind == 'student' %}{{ record.jmm_student_id }}{% else %}{{ record.jmm_teacher_id }}{% endif %}</p></div><span class="course-tag">{{ kind|title }}</span></div>
 <dl class="profile-details"><div><dt>Full name</dt><dd>{{ record.jmm_full_name }}</dd></div><div><dt>{{ kind|title }} ID</dt><dd>{% if kind == 'student' %}{{ record.jmm_student_id }}{% else %}{{ record.jmm_teacher_id }}{% endif %}</dd></div><div><dt>Age</dt><dd>{{ record.jmm_age|default_if_none:'Not provided' }}</dd></div><div><dt>Email</dt><dd><a href="mailto:{{ record.jmm_email }}">{{ record.jmm_email }}</a></dd></div><div><dt>Address</dt><dd>{{ record.jmm_address|default:"Not provided"|linebreaksbr }}</dd></div>{% if kind == 'student' %}<div><dt>Course</dt><dd>{{ record.jmm_course|default:'Not assigned' }}</dd></div><div><dt>Year level</dt><dd>{{ record.get_jmm_year_level_display }}</dd></div>{% else %}<div><dt>Department</dt><dd>{{ record.jmm_department }}</dd></div>{% endif %}</dl><div class="profile-footer"><a class="btn btn-secondary" href="{% if section == 'profile' %}{% url 'home' %}{% else %}{% url list_url %}{% endif %}">Back to workspace</a>{% if can_manage_catalogs %}<a class="text-danger" href="{% url delete_url record.pk %}">Delete record</a>{% endif %}</div></section>
 {% endblock %}

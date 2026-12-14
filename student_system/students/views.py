@@ -7,7 +7,7 @@ from django.views.decorators.http import require_http_methods, require_safe
 from common.views import jmm_record_delete, jmm_record_form, jmm_search_records
 from teachers.models import Teachers
 
-from .forms import CourseForm, StudentForm
+from .forms import CourseForm, StudentDeleteForm, StudentFilterForm, StudentForm
 from .models import Course, Students
 
 
@@ -70,13 +70,18 @@ def student_list(request):
         else:
             jmm_records = jmm_records.none()
     jmm_page = Paginator(jmm_records, 10).get_page(request.GET.get('page'))
+    course_options = sorted({code.upper() for code in (
+        list(Course.objects.values_list('jmm_code', flat=True))
+        + list(Students.objects.exclude(jmm_course='').order_by().values_list('jmm_course', flat=True).distinct())
+    ) if code})
+    filter_form = StudentFilterForm(
+        data={'q': jmm_query, 'course': jmm_course, 'year_level': jmm_year},
+        course_options=course_options,
+    )
     return render(request, 'student_list.html', {
         'section': 'students', 'kind': 'student', 'page_obj': jmm_page,
         'jmm_students': jmm_page.object_list, 'q': jmm_query, 'selected_course': jmm_course,
-        'course_options': sorted({code.upper() for code in (
-            list(Course.objects.values_list('jmm_code', flat=True))
-            + list(Students.objects.exclude(jmm_course='').order_by().values_list('jmm_course', flat=True).distinct())
-        ) if code}),
+        'filter_form': filter_form,
         'selected_year': jmm_year,
         'year_options': Students.YearLevel.choices, 'total_count': Students.objects.count(),
         'list_url': 'student_list', 'create_url': 'student_create',
@@ -95,7 +100,7 @@ def student_update(request, pk):
 
 @require_http_methods(['GET', 'POST', 'HEAD'])
 def student_delete(request, pk):
-    return jmm_record_delete(request, Students, 'student', pk)
+    return jmm_record_delete(request, Students, 'student', pk, form_class=StudentDeleteForm)
 
 
 @require_safe

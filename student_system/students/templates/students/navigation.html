@@ -1,7 +1,0 @@
-<nav class="main-navigation" id="main-navigation" aria-label="Main navigation">
-    <a href="{% url 'home' %}"{% if section == 'home' %} class="active" aria-current="page"{% endif %}>Overview</a>
-    <a href="{% url 'student_list' %}"{% if section == 'students' %} class="active" aria-current="page"{% endif %}>Students</a>
-    <a href="{% url 'teacher_list' %}"{% if section == 'teachers' %} class="active" aria-current="page"{% endif %}>Teachers</a>
-    <a href="{% url 'course_list' %}"{% if section == 'courses' %} class="active" aria-current="page"{% endif %}>Courses</a>
-    <a href="{% url 'about' %}"{% if section == 'about' %} class="active" aria-current="page"{% endif %}>About</a>
-</nav>

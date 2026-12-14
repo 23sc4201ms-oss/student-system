@@ -1,12 +1,49 @@
 {% extends 'students/base.html' %}
+{% block extra_styles %}
+<style>
+.teal { background: #e6f2ec; color: #358264; }
+.blue { background: #e9f0fa; color: #527da8; }
+.amber { background: #faf2df; color: #ae863c; }
+
+.stat-icon { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 11px; flex-shrink: 0; }
+.stat-icon .icon { width: 23px; height: 23px; }
+.about-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+.about-card { padding: 26px; }
+.about-card h2 { margin: 19px 0 11px; }
+.about-card p { color: var(--muted); font-size: .94rem; }
+.about-card .muted { font-size: .85rem; }
+@media (max-width: 960px) {
+  .about-grid { gap: 14px; }
+  .about-card { padding: 22px; }
+}
+@media (max-width: 700px) {
+  .about-grid { grid-template-columns: 1fr; }
+}
+.about-intro { padding: 27px; margin-bottom: 24px; }
+.about-intro h2 { margin-bottom: 10px; }
+.about-intro p { max-width: 760px; margin: 0; color: #5a788d; font-size: .87rem; }
+.about-card { padding: 26px; }
+.about-card h2 { margin: 16px 0 10px; }
+.about-card p { font-size: .84rem; color: #5a788e; }
+.about-technology { color: #68889e; font-size: .76rem; margin-top: 24px; }
+.stat-icon { width: 36px; height: 36px; border-radius: 7px; }
+.stat-icon .icon { width: 19px; height: 19px; }
+.stat-icon.teal { background: #e7f0f7; color: #546f83; }
+.stat-icon.blue { background: #edf1f4; color: #5f7786; }
+.stat-icon.amber { background: #f4f1e8; color: #89764f; }
+@media (max-width: 650px) {
+  .about-grid { grid-template-columns: 1fr; }
+}
+</style>
+{% endblock %}
 {% block title %}About | JMM Campus{% endblock %}
 {% block content %}
 <div class="page-heading"><div><p class="eyebrow">JMM CAMPUS</p><h1>About the system</h1><p class="page-description">A simple workspace for campus records.</p></div></div>
 <section class="panel about-intro"><h2>Student &amp; teacher records</h2><p>Keep contact details and academic information in one place. Add a record, find it with search or filters, and update it when something changes.</p></section>
 <div class="about-grid">
-    <section class="panel about-card"><span class="stat-icon teal">{% include 'students/icon.html' with name='students' %}</span><h2>Students</h2><p>Manage student IDs, names, contact details, courses, and year levels.</p><a class="subtle-link" href="{% url 'student_list' %}">View students &rarr;</a></section>
-    <section class="panel about-card"><span class="stat-icon blue">{% include 'students/icon.html' with name='teachers' %}</span><h2>Teachers</h2><p>Manage teacher IDs, names, contact details, and departments.</p><a class="subtle-link" href="{% url 'teacher_list' %}">View teachers &rarr;</a></section>
-    <section class="panel about-card"><span class="stat-icon amber">{% include 'students/icon.html' with name='book' %}</span><h2>Courses</h2><p>Keep the course catalog up to date for student registration.</p><a class="subtle-link" href="{% url 'course_list' %}">View courses &rarr;</a></section>
+    <section class="panel about-card"><span class="stat-icon teal"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-students"></use></svg></span><h2>Students</h2><p>Manage student IDs, names, contact details, courses, and year levels.</p><a class="subtle-link" href="{% url 'student_list' %}">View students &rarr;</a></section>
+    <section class="panel about-card"><span class="stat-icon blue"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-teachers"></use></svg></span><h2>Teachers</h2><p>Manage teacher IDs, names, contact details, and departments.</p><a class="subtle-link" href="{% url 'teacher_list' %}">View teachers &rarr;</a></section>
+    <section class="panel about-card"><span class="stat-icon amber"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-book"></use></svg></span><h2>Courses</h2><p>Keep the course catalog up to date for student registration.</p><a class="subtle-link" href="{% url 'course_list' %}">View courses &rarr;</a></section>
 </div>
 <p class="about-technology">Built with Django and PostgreSQL for ELEC4 Module 8.</p>
 {% endblock %}
