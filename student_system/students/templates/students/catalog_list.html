@@ -28,7 +28,18 @@
 <div class="page-heading"><div><p class="eyebrow">COURSE CATALOG</p><h1>Courses</h1><p class="page-description">Manage the courses available when adding students.</p></div><a class="btn btn-primary" href="{% url 'course_create' %}"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-plus"></use></svg> Add course</a></div>
 {% endblock %}
 {% block content %}
-    <div class="panel-heading"><h2>Available courses</h2><span class="count-pill">{{ page_obj.paginator.count }} total</span></div>
-    <div class="table-responsive" role="region" aria-label="Courses" tabindex="0"><table class="records-table"><thead><tr><th scope="col">Course code</th><th scope="col">Course name</th></tr></thead><tbody>{% for record in page_obj %}<tr><td class="record-id">{{ record.jmm_code }}</td><td>{{ record.jmm_name|default:'-' }}</td></tr>{% empty %}<tr><td colspan="2" class="empty-state">No courses have been added.</td></tr>{% endfor %}</tbody></table></div>
-
+<div class="panel-heading">
+    <h2>{% block list_heading %}Available courses{% endblock %}</h2>
+    <span class="count-pill">{% block record_count %}{{ page_obj.paginator.count }}{% endblock %} total</span>
+</div>
+{% block list_filters %}{% endblock %}
+<div class="table-responsive" role="region" aria-label="{% block table_label %}Courses{% endblock %}" tabindex="0">
+    <table class="records-table">
+        <thead><tr>{% block table_headers %}<th scope="col">Course code</th><th scope="col">Course name</th>{% endblock %}</tr></thead>
+        <tbody>{% block table_rows %}
+            {% for record in page_obj %}<tr><td class="record-id">{{ record.jmm_code }}</td><td>{{ record.jmm_name|default:'-' }}</td></tr>
+            {% empty %}<tr><td colspan="2" class="empty-state">No courses have been added.</td></tr>{% endfor %}
+        {% endblock %}</tbody>
+    </table>
+</div>
 {% endblock %}

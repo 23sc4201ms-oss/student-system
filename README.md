@@ -17,7 +17,7 @@ The Python student field `jmm_student_id` maps to database column `jmm_student__
 
 ## Run locally
 
-Teacher models, forms, views, URL routes, admin registration, templates, tests, and the `seed_teachers` command live in `student_system/teachers`, registered as `teachers.apps.TeachersConfig`. Shared record validation and view helpers live in `student_system/common`. Teacher URLs remain under `/students/teachers/`. The teacher app's initial migration and `students/0005_teacher_courses` transfer model ownership without recreating the existing `teachers` or `teacher_id_sequences` tables; existing content type IDs and permission assignments are preserved. Apply both with the normal `migrate` command.
+Teacher models, forms, views, URL routes, admin registration, and the `seed_teachers` command live in `student_system/teachers`, registered as `teachers.apps.TeachersConfig`. Shared record validation and view helpers live in `student_system/common`. The student form lives in `student_system/students/templates/student_form.html`; the teacher form lives in `student_system/teachers/templates/teachers/teacher_form.html`. Both use crispy forms and share the base layout. The student form and list inherit their layouts from `students/catalog_form.html` and `students/catalog_list.html`. The student directory uses `students/templates/student_list.html`; the teacher directory uses `teachers/templates/teachers/teacher_list.html`, with shared record details under `templates/students`. The student list filters and record forms render with crispy forms. Page-specific CSS stays inline in each page template, keeping `base.html` shorter. Student deletion uses `students/templates/student_confirm_delete.html` with a crispy confirmation form; teacher deletion uses `teachers/templates/teachers/teacher_confirm_delete.html`. The layout, inline shared CSS, navigation, icons, pagination, and notifications live in `student_system/students/templates/students/base.html`; home styles live directly in `students/home.html`. Teacher URLs remain under `/students/teachers/`. The teacher app's initial migration and `students/0005_teacher_courses` transfer model ownership without recreating the existing `teachers` or `teacher_id_sequences` tables; existing content type IDs and permission assignments are preserved. Apply both with the normal `migrate` command.
 
 Use Python 3.13 or 3.14 and PostgreSQL. Create a PostgreSQL database named `jmm_db`, copy `.env.example` to `.env`, set your PostgreSQL credentials, and generate a unique `DJANGO_SECRET_KEY`.
 
@@ -58,7 +58,4 @@ Deployment configuration follows the official [Vercel Django guide](https://verc
 ```powershell
 .\.venv\Scripts\python.exe student_system/manage.py check
 .\.venv\Scripts\python.exe student_system/manage.py makemigrations --check --dry-run
-.\.venv\Scripts\python.exe student_system/manage.py test students teachers --noinput
 ```
-
-Tests use a separate PostgreSQL database, `test_jmm_db`, created and removed by Django. They cover public CRUD, validation, filters, pagination, CSRF, automatic IDs, concurrency, migration preservation, and production settings. The PostgreSQL test role needs permission to create databases.

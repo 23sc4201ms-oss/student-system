@@ -1,68 +1,16 @@
 {% extends 'students/base.html' %}
 {% load crispy_forms_tags %}
-{% block extra_styles %}
-<style>
-.form-select { appearance: none; padding-right: 33px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23576b77' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; background-size: 14px; }
-.record-form .mb-3 { margin-bottom: 17px !important; }
-.record-form .form-control, .record-form .form-select { min-height: 46px; font-size: .94rem; }
-.record-form .form-label { margin-bottom: 9px; }
-.asteriskField { color: #b54d59; padding-left: 3px; }
-.invalid-feedback { display: block; margin-top: 6px; color: #ad303c; font-size: .85rem; }
-.is-invalid { border-color: #c46470; background-image: none; }
-.alert-danger { border: 1px solid #edc6cb; background: #fff0f1; color: #a22f3b; padding: 14px; border-radius: 7px; }
-.alert-danger ul { margin: 0; }
-.form-control[rows] { resize: vertical; }
-@media (max-width: 700px) {
-  .record-form { padding: 21px; }
-}
-label, .form-label { display: block; margin-bottom: 7px; color: #425867; font-size: .8rem; font-weight: 550; }
-.form-control, .form-select { display: block; width: 100%; padding: 9px 12px; background-color: white; line-height: 1.6; font-size: .83rem; min-height: 42px; border: 1px solid #d6dee4; border-radius: 6px; color: var(--ink); }
-.form-control::placeholder { opacity: 1; color: #7e99ad; }
-.form-control:focus, .form-select:focus { outline: none; border-color: #839daf; box-shadow: 0 0 0 3px #24634c10; }
-.record-form { padding: 26px; }
-.form-text { display: block; margin-top: 6px; line-height: 1.5; color: #63849c; font-size: .73rem; }
-@media (max-width: 650px) {
-  .record-form { padding: 21px; }
-}
-
-.record-form-layout { width: 100%; max-width: 1050px; }
-.record-catalog-actions { display: flex; justify-content: flex-end; padding: 0 25px 8px; }
-.form-panel .panel-heading { border-bottom: 1px solid var(--line); }
-.crispy-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 22px; }
-.crispy-fields > .alert { grid-column: 1 / -1; }
-.automatic-id { display: grid; gap: 4px; background: #f1f7f4; border: 1px solid #d5e7dc; padding: 15px 18px; margin-bottom: 24px; border-radius: 8px; }
-.automatic-id > span { font-size: .8rem; color: #537064; }
-.automatic-id strong { font-size: .94rem; color: #28523f; }
-.automatic-id small { font-size: .8rem; color: #637d71; }
-#div_id_jmm_address { grid-column: 1 / -1; }
-@media (max-width: 700px) {
-  .crispy-fields { grid-template-columns: 1fr; gap: 0; }
-}
-.record-form-layout { width: 100%; max-width: 880px; }
-.form-panel { width: 100%; }
-.record-catalog-actions { padding-top: 17px; }
-.automatic-id { border: 1px solid #dce4e9; border-radius: 7px; background: #eff5fa; }
-.automatic-id strong { color: #415665; }
-.automatic-id small { color: #63839a; }
-@media (max-width: 650px) {
-  .crispy-fields { grid-template-columns: 1fr; }
-}
-</style>
-{% endblock %}
 {% block title %}{{ title|capfirst }} | JMM Campus{% endblock %}
 {% block content %}
-<a class="back-link" href="{% url 'student_list' %}">Back to student records</a>
-<div class="page-heading"><div><p class="eyebrow">STUDENT DIRECTORY</p><h1>{{ title|capfirst }}</h1><p class="page-description">{% if record %}Update the information below and save your changes.{% else %}A new record starts with the right information.{% endif %}</p></div></div>
-<div class="record-form-layout">
-    <section class="panel form-panel" aria-labelledby="form-heading">
-        <div class="panel-heading"><h2 id="form-heading">Student information</h2><span class="muted small-copy">* Required fields</span></div>
-        {% if can_manage_catalogs %}<div class="record-catalog-actions"><a class="subtle-link" href="{% url 'course_create' %}"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-plus"></use></svg> Add course</a></div>{% endif %}
-        <form method="post" class="record-form" novalidate data-record-form data-confirm="{% if record %}Save the changes to this student record?{% else %}Add this student to the directory?{% endif %}" data-confirm-title="{% if record %}Save changes?{% else %}Add student?{% endif %}" data-confirm-button="{% if record %}Save changes{% else %}Add student{% endif %}">
-            {% csrf_token %}
-            {% if form.errors %}<div class="notice notice-error" role="alert"><span>Please correct the highlighted fields below. Your record has not been saved.</span></div>{% endif %}
-            <div class="automatic-id"><span>Student ID</span><strong>{% if record %}{{ record.jmm_student_id }}{% else %}Assigned automatically when saved{% endif %}</strong><small>{% if record %}This ID stays the same when you edit the record.{% else %}Format: {{ student_id_example }}. Each new student receives the next available number.{% endif %}</small></div><div class="crispy-fields">{{ form|crispy }}</div>
-            <div class="form-actions"><a class="btn btn-secondary" href="{% url 'student_list' %}">Cancel</a><button class="btn btn-primary" type="submit"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-check"></use></svg> {% if record %}Save changes{% else %}Save student{% endif %}</button></div>
-        </form>
-    </section>
-</div>
+<h1 class="h3 mb-3">{{ title|capfirst }}</h1>
+<section class="card"><div class="card-body">
+    <form method="post" novalidate data-record-form data-confirm="{% if record %}Save the changes to this student record?{% else %}Add this student to the directory?{% endif %}" data-confirm-title="{% if record %}Save changes?{% else %}Add student?{% endif %}" data-confirm-button="{% if record %}Save changes{% else %}Add student{% endif %}">
+        {% csrf_token %}
+        {% if form.errors %}<div class="alert alert-danger" role="alert">Please correct the highlighted fields below. Your record has not been saved.</div>{% endif %}
+        <p class="text-muted">Student ID: <strong>{% if record %}{{ record.jmm_student_id }}{% else %}Assigned automatically when saved{% endif %}</strong>{% if not record %}<br>Format: {{ student_id_example }}{% endif %}</p>
+        {% if can_manage_catalogs %}<p><a href="{% url 'course_create' %}">Add course</a></p>{% endif %}
+        {{ form|crispy }}
+        <div class="d-flex flex-wrap gap-2"><button class="btn btn-primary" type="submit">{% if record %}Save changes{% else %}Save student{% endif %}</button><a class="btn btn-secondary" href="{% url 'student_list' %}">Cancel</a></div>
+    </form>
+</div></section>
 {% endblock %}

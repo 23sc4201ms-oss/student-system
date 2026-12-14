@@ -165,7 +165,7 @@ a:hover { color: var(--teal-dark); }
     </header>
     <main id="main-content" class="main-content" tabindex="-1">
         {% block page_heading %}{% endblock %}
-        {% if page_obj.paginator %}<section class="panel {% if kind == 'course' %}catalog-panel{% else %}directory-panel{% endif %}">{% endif %}
+        {% if page_obj.paginator %}<section class="{% block list_panel_class %}panel {% if kind == 'course' %}catalog-panel{% else %}directory-panel{% endif %}{% endblock %}">{% endif %}
         {% block content %}{% endblock %}
         {% if page_obj.paginator %}
 <div class="pagination-bar">
