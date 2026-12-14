@@ -4,6 +4,23 @@ from common.forms import JMM_ADDRESS_WIDGET_ATTRS, JMMRecordForm
 from .models import Teachers
 
 
+class TeacherFilterForm(forms.Form):
+    q = forms.CharField(
+        label='Search', required=False,
+        widget=forms.SearchInput(attrs={'id': 'record-search', 'placeholder': 'Search by ID, name, or email'}),
+    )
+    department = forms.ChoiceField(
+        label='Department', required=False,
+        widget=forms.Select(attrs={'id': 'department-filter'}),
+    )
+
+    def __init__(self, *args, department_options=(), **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['department'].choices = [('', 'All departments')] + [
+            (department, department) for department in department_options if department
+        ]
+
+
 class TeacherForm(JMMRecordForm):
     class Meta:
         model = Teachers
